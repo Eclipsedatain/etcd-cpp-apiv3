@@ -35,6 +35,8 @@
 #include <thread>
 #include <utility>
 
+#include <nowide/convert.hpp>
+
 #include <grpc++/grpc++.h>
 #include <grpc++/security/credentials.h>
 #include <grpc++/support/status_code_enum.h>
@@ -53,6 +55,7 @@
 
 namespace grpc {
 // forward declaration for compatibility with older grpc versions
+/*
 std::shared_ptr<Channel> CreateChannelInternal(
     const std::string& host, grpc_channel* c_channel,
 #if defined(WITH_GRPC_CREATE_CHANNEL_INTERNAL_UNIQUE_POINTER)
@@ -65,6 +68,14 @@ std::shared_ptr<Channel> CreateChannelInternal(
         interceptor_creators
 #endif
 );
+*/
+
+std::shared_ptr<Channel> CreateChannelInternal(
+    const std::string& host, grpc_channel* c_channel,
+    std::vector<
+        std::unique_ptr<grpc::experimental::ClientInterceptorFactoryInterface>>
+        interceptor_creators);
+
 }  // namespace grpc
 
 namespace etcd {
@@ -243,6 +254,24 @@ bool authenticate(std::shared_ptr<grpc::Channel> const& channel,
 }
 
 static std::string read_from_file(std::string const& filename) {
+
+  FILE* pFile = nullptr;
+  char block[1024];
+  std::string out;
+
+  _wfopen_s(&pFile, nowide::widen(filename).c_str(), L"r");
+
+  if (pFile == nullptr)
+    return std::string{};
+
+  while (fgets(block, sizeof(block), pFile) != nullptr)
+    out += block;
+
+  fclose(pFile);
+
+  return out;
+
+/*
   std::ifstream file(filename.c_str(), std::ios::in);
   if (file.is_open()) {
     std::stringstream ss;
@@ -256,6 +285,7 @@ static std::string read_from_file(std::string const& filename) {
 #endif
     return std::string{};
   }
+*/
 }
 
 static grpc::SslCredentialsOptions make_ssl_credentials(
@@ -287,12 +317,12 @@ static std::shared_ptr<grpc::Channel> create_grpc_channel(
         "",
         grpc_lame_client_channel_create(addresses.c_str(), GRPC_STATUS_INTERNAL,
                                         "the target uri is not valid"),
-#if defined(WITH_GRPC_CREATE_CHANNEL_INTERNAL_UNIQUE_POINTER)
-        nullptr
-#else
+// #if defined(WITH_GRPC_CREATE_CHANNEL_INTERNAL_UNIQUE_POINTER)
+//         nullptr
+// #else
         std::vector<std::unique_ptr<
             grpc::experimental::ClientInterceptorFactoryInterface>>()
-#endif
+// #endif
     );
   } else {
     return grpc::CreateCustomChannel(addresses, creds, grpc_args);
@@ -321,7 +351,8 @@ class etcd::SyncClient::TokenAuthenticator {
         username_(username),
         password_(password),
         ttl_(ttl),
-        has_token_(false) {
+        has_token_(false),
+        mtx_() {
     if ((!username.empty()) && (!(password.empty()))) {
       has_token_ = true;
       renew_if_expired(true);
@@ -332,7 +363,7 @@ class etcd::SyncClient::TokenAuthenticator {
     if (!has_token_) {
       return token_;
     }
-    std::lock_guard<std::mutex> scoped_lock(mtx_);
+    std::unique_lock<std::mutex> scoped_lock(mtx_);
     if (force || (!token_.empty())) {
       auto tp = std::chrono::system_clock::now();
       if (force ||
@@ -570,9 +601,102 @@ etcd::SyncClient* etcd::SyncClient::WithSSL(
                               arguments);
 }
 
+etcd::SyncClient::SyncClient(std::string const& address,
+                             std::string const& username,
+                             std::string const& password,
+                             int const auth_token_ttl,
+                             std::string const& ca,
+                             std::string const& cert,
+                             std::string const& privkey,
+                             std::string const& target_name_override,
+                             std::string const& load_balancer) {
+  // create channels
+  grpc::ChannelArguments grpc_args;
+  grpc_args.SetMaxSendMessageSize(std::numeric_limits<int>::max());
+  grpc_args.SetMaxReceiveMessageSize(std::numeric_limits<int>::max());
+  std::shared_ptr<grpc::ChannelCredentials> creds = grpc::SslCredentials(
+      etcd::detail::make_ssl_credentials(ca, cert, privkey));
+  grpc_args.SetLoadBalancingPolicyName(load_balancer);
+  if (!target_name_override.empty()) {
+    grpc_args.SetString(GRPC_SSL_TARGET_NAME_OVERRIDE_ARG,
+                        target_name_override);
+  }
+  this->channel = etcd::detail::create_grpc_channel(address, creds, grpc_args);
+
+  // auth
+  this->token_authenticator.reset(new TokenAuthenticator(
+      this->channel, username, password, auth_token_ttl));
+
+  // setup stubs
+  stubs.reset(new EtcdServerStubs{});
+  stubs->kvServiceStub = KV::NewStub(this->channel);
+  stubs->watchServiceStub = Watch::NewStub(this->channel);
+  stubs->leaseServiceStub = Lease::NewStub(this->channel);
+  stubs->lockServiceStub = Lock::NewStub(this->channel);
+  stubs->electionServiceStub = Election::NewStub(this->channel);
+}
+
+etcd::SyncClient::SyncClient(std::string const& address,
+                             std::string const& username,
+                             std::string const& password,
+                             int const auth_token_ttl,
+                             std::string const& ca,
+                             std::string const& cert,
+                             std::string const& privkey,
+                             std::string const& target_name_override,
+                             grpc::ChannelArguments const& arguments) {
+  // create channels
+  grpc::ChannelArguments grpc_args = arguments;
+  grpc_args.SetMaxSendMessageSize(std::numeric_limits<int>::max());
+  grpc_args.SetMaxReceiveMessageSize(std::numeric_limits<int>::max());
+  std::shared_ptr<grpc::ChannelCredentials> creds = grpc::SslCredentials(
+      etcd::detail::make_ssl_credentials(ca, cert, privkey));
+  if (!target_name_override.empty()) {
+    grpc_args.SetString(GRPC_SSL_TARGET_NAME_OVERRIDE_ARG,
+                        target_name_override);
+  }
+  this->channel = etcd::detail::create_grpc_channel(address, creds, grpc_args);
+
+  // auth
+  this->token_authenticator.reset(new TokenAuthenticator(
+      this->channel, username, password, auth_token_ttl));
+
+  // setup stubs
+  stubs.reset(new EtcdServerStubs{});
+  stubs->kvServiceStub = KV::NewStub(this->channel);
+  stubs->watchServiceStub = Watch::NewStub(this->channel);
+  stubs->leaseServiceStub = Lease::NewStub(this->channel);
+  stubs->lockServiceStub = Lock::NewStub(this->channel);
+  stubs->electionServiceStub = Election::NewStub(this->channel);
+}
+
+etcd::SyncClient* etcd::SyncClient::WithSSLUser(
+    std::string const& etcd_url, std::string const& username,
+    std::string const& password, int const auth_token_ttl,
+    std::string const& ca, std::string const& cert,
+    std::string const& privkey, std::string const& target_name_override,
+    std::string const& load_balancer) {
+  return new etcd::SyncClient(etcd_url, ca, cert, privkey, target_name_override,
+                              load_balancer);
+}
+
+etcd::SyncClient* etcd::SyncClient::WithSSLUser(
+    std::string const& etcd_url, std::string const& username,
+    std::string const& password, int const auth_token_ttl,
+    grpc::ChannelArguments const& arguments,
+    std::string const& ca, std::string const& cert, std::string const& privkey,
+    std::string const& target_name_override) {
+  return new etcd::SyncClient(etcd_url, ca, cert, privkey, target_name_override,
+                              arguments);
+}
+
 etcd::SyncClient::~SyncClient() {
   stubs.reset();
   channel.reset();
+}
+
+void etcd::SyncClient::Free(SyncClient* client) {
+   delete client;
 }
 
 etcd::Response etcd::SyncClient::head() {

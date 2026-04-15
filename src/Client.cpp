@@ -145,10 +145,60 @@ etcd::Client* etcd::Client::WithSSL(std::string const& etcd_url,
                           arguments);
 }
 
+etcd::Client::Client(std::string const& address, std::string const& username,
+                     std::string const& password, int const auth_token_ttl,
+                     std::string const& ca, std::string const& cert, std::string const& privkey,
+                     std::string const& target_name_override,
+                     std::string const& load_balancer) {
+  this->own_client = true;
+  this->client = new SyncClient(address, username, password, auth_token_ttl,
+                                ca, cert, privkey, target_name_override, load_balancer);
+}
+
+etcd::Client::Client(std::string const& address, std::string const& username,
+                     std::string const& password, int const auth_token_ttl,
+                     std::string const& ca, std::string const& cert, std::string const& privkey,
+                     std::string const& target_name_override,
+                     grpc::ChannelArguments const& arguments) {
+  this->own_client = true;
+  this->client = new SyncClient(address, username, password, auth_token_ttl,
+                                ca, cert, privkey, target_name_override, arguments);
+}
+
+etcd::Client* etcd::Client::WithSSLUser(std::string const& etcd_url,
+                                        std::string const& username,
+                                        std::string const& password,
+                                        int const auth_token_ttl,
+                                        std::string const& ca,
+                                        std::string const& cert,
+                                        std::string const& privkey,
+                                        std::string const& target_name_override,
+                                        std::string const& load_balancer) {
+  return new etcd::Client(etcd_url, username, password, auth_token_ttl,
+                          ca, cert, privkey, target_name_override, load_balancer);
+}
+
+etcd::Client* etcd::Client::WithSSLUser(std::string const& etcd_url,
+                                        std::string const& username,
+                                        std::string const& password,
+                                        int const auth_token_ttl,
+                                        grpc::ChannelArguments const& arguments,
+                                        std::string const& ca,
+                                        std::string const& cert,
+                                        std::string const& privkey,
+                                        std::string const& target_name_override) {
+  return new etcd::Client(etcd_url, username, password, auth_token_ttl,
+                          ca, cert, privkey, target_name_override, arguments);
+}
+
 etcd::Client::~Client() {
   if (this->own_client) {
     delete this->client;
   }
+}
+
+void etcd::Client::Free(Client* client) {
+   delete client;
 }
 
 namespace etcd {
