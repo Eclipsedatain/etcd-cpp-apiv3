@@ -210,7 +210,7 @@ void etcdv3::AsyncTxnResponse::ParseResponse(TxnResponse& reply) {
       if (error_code == 0) {
         error_code = response.get_error_code();
       }
-      if (!response.get_error_message().empty()) {
+      if (response.get_error_message() && response.get_error_message()[0] != '\0') {
         if (!error_message.empty()) {
           error_message += "\n";
         }
@@ -228,7 +228,7 @@ void etcdv3::AsyncTxnResponse::ParseResponse(TxnResponse& reply) {
       if (error_code == 0) {
         error_code = response.get_error_code();
       }
-      if (!response.get_error_message().empty()) {
+      if (response.get_error_message() && response.get_error_message()[0] != '\0') {
         if (!error_message.empty()) {
           error_message += "\n";
         }
@@ -251,7 +251,7 @@ void etcdv3::AsyncTxnResponse::ParseResponse(TxnResponse& reply) {
           response.get_error_code() != etcdv3::ERROR_KEY_NOT_FOUND) {
         error_code = response.get_error_code();
       }
-      if (!response.get_error_message().empty()) {
+      if (response.get_error_message() && response.get_error_message()[0] != '\0') {
         if (response.get_error_code() != 0 &&
             response.get_error_code() != etcdv3::ERROR_KEY_NOT_FOUND) {
           if (!error_message.empty()) {
@@ -273,7 +273,7 @@ void etcdv3::AsyncTxnResponse::ParseResponse(TxnResponse& reply) {
       if (error_code == 0) {
         error_code = response.get_error_code();
       }
-      if (!response.get_error_message().empty()) {
+      if (response.get_error_message() && response.get_error_message()[0] != '\0') {
         if (!error_message.empty()) {
           error_message += "\n";
         }
