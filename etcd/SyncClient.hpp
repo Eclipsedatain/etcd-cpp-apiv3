@@ -102,8 +102,7 @@ class SyncClient {
    * @param load_balancer is the load balance strategy, can be one of
    * round_robin/pick_first/grpclb/xds.
    */
-  SyncClient(std::string const& etcd_url,
-             std::string const& load_balancer = "round_robin");
+  SyncClient(const char* etcd_url, const char* load_balancer = "round_robin");
 
   /**
    * Constructs an etcd client object.
@@ -112,7 +111,7 @@ class SyncClient {
    * "http://127.0.0.1:2379", or multiple url, separated by ',' or ';'.
    * @param arguments user provided grpc channel arguments.
    */
-  SyncClient(std::string const& etcd_url,
+  SyncClient(const char* etcd_url,
 #if defined(WITH_GRPC_CHANNEL_CLASS)
              grpc::ChannelArguments const& arguments
 #else
@@ -128,8 +127,8 @@ class SyncClient {
    * @param load_balancer is the load balance strategy, can be one of
    * round_robin/pick_first/grpclb/xds.
    */
-  static SyncClient* WithUrl(std::string const& etcd_url,
-                             std::string const& load_balancer = "round_robin");
+  static SyncClient* WithUrl(const char* etcd_url,
+                             const char* load_balancer = "round_robin");
 
   /**
    * Constructs an etcd client object.
@@ -138,7 +137,7 @@ class SyncClient {
    * "http://127.0.0.1:2379", or multiple url, separated by ',' or ';'.
    * @param arguments user provided grpc channel arguments.
    */
-  static SyncClient* WithUrl(std::string const& etcd_url,
+  static SyncClient* WithUrl(const char* etcd_url,
 #if defined(WITH_GRPC_CHANNEL_CLASS)
                              grpc::ChannelArguments const& arguments
 #else
@@ -158,9 +157,9 @@ class SyncClient {
    * @param auth_token_ttl TTL seconds for auth token, see also
    * `--auth-token-ttl` flags of etcd.
    */
-  SyncClient(std::string const& etcd_url, std::string const& username,
-             std::string const& password, int const auth_token_ttl = 300,
-             std::string const& load_balancer = "round_robin");
+  SyncClient(const char* etcd_url, const char* username, const char* password,
+             int const auth_token_ttl = 300,
+             const char* load_balancer = "round_robin");
 
   /**
    * Constructs an etcd client object.
@@ -173,8 +172,8 @@ class SyncClient {
    * @param auth_token_ttl TTL seconds for auth token, see also
    * `--auth-token-ttl` flags of etcd. Default value should be 300.
    */
-  SyncClient(std::string const& etcd_url, std::string const& username,
-             std::string const& password, int const auth_token_ttl,
+  SyncClient(const char* etcd_url, const char* username, const char* password,
+             int const auth_token_ttl,
 #if defined(WITH_GRPC_CHANNEL_CLASS)
              grpc::ChannelArguments const& arguments
 #else
@@ -194,11 +193,10 @@ class SyncClient {
    * @param auth_token_ttl TTL seconds for auth token, see also
    * `--auth-token-ttl` flags of etcd.
    */
-  static SyncClient* WithUser(std::string const& etcd_url,
-                              std::string const& username,
-                              std::string const& password,
+  static SyncClient* WithUser(const char* etcd_url, const char* username,
+                              const char* password,
                               int const auth_token_ttl = 300,
-                              std::string const& load_balancer = "round_robin");
+                              const char* load_balancer = "round_robin");
 
   /**
    * Constructs an etcd client object.
@@ -211,10 +209,8 @@ class SyncClient {
    * @param auth_token_ttl TTL seconds for auth token, see also
    * `--auth-token-ttl` flags of etcd. Default value should be 300.
    */
-  static SyncClient* WithUser(std::string const& etcd_url,
-                              std::string const& username,
-                              std::string const& password,
-                              int const auth_token_ttl,
+  static SyncClient* WithUser(const char* etcd_url, const char* username,
+                              const char* password, int const auth_token_ttl,
 #if defined(WITH_GRPC_CHANNEL_CLASS)
                               grpc::ChannelArguments const& arguments
 #else
@@ -235,10 +231,9 @@ class SyncClient {
    * @param load_balancer is the load balance strategy, can be one of
    * round_robin/pick_first/grpclb/xds.
    */
-  SyncClient(std::string const& etcd_url, std::string const& ca,
-             std::string const& cert, std::string const& privkey,
-             std::string const& target_name_override,
-             std::string const& load_balancer = "round_robin");
+  SyncClient(const char* etcd_url, const char* ca, const char* cert,
+             const char* privkey, const char* target_name_override,
+             const char* load_balancer = "round_robin");
 
   /**
    * Constructs an etcd client object.
@@ -252,9 +247,8 @@ class SyncClient {
    * string.
    * @param arguments user provided grpc channel arguments.
    */
-  SyncClient(std::string const& etcd_url, std::string const& ca,
-             std::string const& cert, std::string const& privkey,
-             std::string const& target_name_override,
+  SyncClient(const char* etcd_url, const char* ca, const char* cert,
+             const char* privkey, const char* target_name_override,
 #if defined(WITH_GRPC_CHANNEL_CLASS)
              grpc::ChannelArguments const& arguments
 #else
@@ -278,11 +272,10 @@ class SyncClient {
    * @param load_balancer is the load balance strategy, can be one of
    * round_robin/pick_first/grpclb/xds.
    */
-  static SyncClient* WithSSL(std::string const& etcd_url, std::string const& ca,
-                             std::string const& cert = "",
-                             std::string const& privkey = "",
-                             std::string const& target_name_override = "",
-                             std::string const& load_balancer = "round_robin");
+  static SyncClient* WithSSL(const char* etcd_url, const char* ca,
+                             const char* cert = "", const char* privkey = "",
+                             const char* target_name_override = "",
+                             const char* load_balancer = "round_robin");
 
   /**
    * Constructs an etcd client object.
@@ -299,16 +292,15 @@ class SyncClient {
    * @target_name_override@ must exist in the SANS of your SSL certificate.
    * @param arguments user provided grpc channel arguments.
    */
-  static SyncClient* WithSSL(std::string const& etcd_url,
+  static SyncClient* WithSSL(const char* etcd_url,
 #if defined(WITH_GRPC_CHANNEL_CLASS)
                              grpc::ChannelArguments const& arguments,
 #else
                              grpc_impl::ChannelArguments const& arguments,
 #endif
-                             std::string const& ca,
-                             std::string const& cert = "",
-                             std::string const& privkey = "",
-                             std::string const& target_name_override = "");
+                             const char* ca, const char* cert = "",
+                             const char* privkey = "",
+                             const char* target_name_override = "");
 
   /**
    * Constructs an etcd client object.
@@ -326,11 +318,10 @@ class SyncClient {
    * @param auth_token_ttl TTL seconds for auth token, see also
    * round_robin/pick_first/grpclb/xds.
    */
-  SyncClient(std::string const& etcd_url, std::string const& username,
-             std::string const& password, int const auth_token_ttl,
-             std::string const& ca, std::string const& cert, std::string const& privkey,
-             std::string const& target_name_override,
-             std::string const& load_balancer = "round_robin");
+  SyncClient(const char* etcd_url, const char* username, const char* password,
+             int const auth_token_ttl, const char* ca, const char* cert,
+             const char* privkey, const char* target_name_override,
+             const char* load_balancer = "round_robin");
 
   /**
    * Constructs an etcd client object.
@@ -344,10 +335,9 @@ class SyncClient {
    * string.
    * @param arguments user provided grpc channel arguments.
    */
-  SyncClient(std::string const& etcd_url, std::string const& username,
-             std::string const& password, int const auth_token_ttl,
-             std::string const& ca, std::string const& cert, std::string const& privkey,
-             std::string const& target_name_override,
+  SyncClient(const char* etcd_url, const char* username, const char* password,
+             int const auth_token_ttl, const char* ca, const char* cert,
+             const char* privkey, const char* target_name_override,
 #if defined(WITH_GRPC_CHANNEL_CLASS)
              grpc::ChannelArguments const& arguments
 #else
@@ -371,15 +361,12 @@ class SyncClient {
    * @param load_balancer is the load balance strategy, can be one of
    * round_robin/pick_first/grpclb/xds.
    */
-  static SyncClient* WithSSLUser(std::string const& etcd_url,
-                                 std::string const& username,
-                                 std::string const& password,
-                                 int const auth_token_ttl,
-                                 std::string const& ca,
-                                 std::string const& cert = "",
-                                 std::string const& privkey = "",
-                                 std::string const& target_name_override = "",
-                                 std::string const& load_balancer = "round_robin");
+  static SyncClient* WithSSLUser(const char* etcd_url, const char* username,
+                                 const char* password, int const auth_token_ttl,
+                                 const char* ca, const char* cert = "",
+                                 const char* privkey = "",
+                                 const char* target_name_override = "",
+                                 const char* load_balancer = "round_robin");
 
   /**
    * Constructs an etcd client object.
@@ -396,19 +383,16 @@ class SyncClient {
    * @target_name_override@ must exist in the SANS of your SSL certificate.
    * @param arguments user provided grpc channel arguments.
    */
-  static SyncClient* WithSSLUser(std::string const& etcd_url,
-                                 std::string const& username,
-                                 std::string const& password,
-                                 int const auth_token_ttl,
+  static SyncClient* WithSSLUser(const char* etcd_url, const char* username,
+                                 const char* password, int const auth_token_ttl,
 #if defined(WITH_GRPC_CHANNEL_CLASS)
                                  grpc::ChannelArguments const& arguments,
 #else
                                  grpc_impl::ChannelArguments const& arguments,
 #endif
-                                 std::string const& ca,
-                                 std::string const& cert = "",
-                                 std::string const& privkey = "",
-                                 std::string const& target_name_override = "");
+                                 const char* ca, const char* cert = "",
+                                 const char* privkey = "",
+                                 const char* target_name_override = "");
 
   ~SyncClient();
 
@@ -423,14 +407,14 @@ class SyncClient {
    * Get the value of specified key from the etcd server
    * @param key is the key to be read
    */
-  Response get(std::string const& key);
+  Response get(const char* key);
 
   /**
    * Get the value of specified key of specified revision from the etcd server
    * @param key is the key to be read
    * @param revision is the revision of the key to be read
    */
-  Response get(std::string const& key, int64_t revision);
+  Response get(const char* key, int64_t revision);
 
   /**
    * Sets the value of a key. The key will be modified if already exists or
@@ -439,8 +423,7 @@ class SyncClient {
    * @param value is the new value to be set
    * @param leaseId is the lease attached to the key
    */
-  Response set(std::string const& key, std::string const& value,
-               const int64_t leaseId = 0);
+  Response set(const char* key, const char* value, const int64_t leaseId = 0);
 
   /**
    * Creates a new key and sets it's value. Fails if the key already exists.
@@ -448,15 +431,14 @@ class SyncClient {
    * @param value is the value to be set
    * @param leaseId is the lease attached to the key
    */
-  Response add(std::string const& key, std::string const& value,
-               const int64_t leaseId = 0);
+  Response add(const char* key, const char* value, const int64_t leaseId = 0);
 
   /**
    * Put a new key-value pair.
    * @param key is the key to be put
    * @param value is the value to be put
    */
-  Response put(std::string const& key, std::string const& value);
+  Response put(const char* key, const char* value);
 
   /**
    * Put a new key-value pair.
@@ -464,8 +446,7 @@ class SyncClient {
    * @param value is the value to be put
    * @param leaseId is the lease id to be associated with the key
    */
-  Response put(std::string const& key, std::string const& value,
-               const int64_t leaseId);
+  Response put(const char* key, const char* value, const int64_t leaseId);
 
   /**
    * Modifies an existing key. Fails if the key does not exists.
@@ -473,7 +454,7 @@ class SyncClient {
    * @param value is the new value to be set
    * @param leaseId is the lease attached to the key
    */
-  Response modify(std::string const& key, std::string const& value,
+  Response modify(const char* key, const char* value,
                   const int64_t leaseId = 0);
 
   /**
@@ -484,8 +465,8 @@ class SyncClient {
    * @param old_value is the value to be replaced
    * @param leaseId is the lease attached to the key
    */
-  Response modify_if(std::string const& key, std::string const& value,
-                     std::string const& old_value, const int64_t leaseId = 0);
+  Response modify_if(const char* key, const char* value, const char* old_value,
+                     const int64_t leaseId = 0);
 
   /**
    * Modifies an existing key only if it has a specific modification index
@@ -496,8 +477,8 @@ class SyncClient {
    * @param old_index is the expected index of the original value
    * @param leaseId is the lease attached to the key
    */
-  Response modify_if(std::string const& key, std::string const& value,
-                     int64_t old_index, const int64_t leaseId = 0);
+  Response modify_if(const char* key, const char* value, int64_t old_index,
+                     const int64_t leaseId = 0);
 
   /**
    * Removes a single key. The key has to point to a plain, non directory entry.
@@ -505,7 +486,7 @@ class SyncClient {
    *
    * @return Returns etcdv3::ERROR_KEY_NOT_FOUND if the key does not exist.
    */
-  Response rm(std::string const& key);
+  Response rm(const char* key);
 
   /**
    * Removes a single key but only if it has a specific value. Fails if the key
@@ -514,7 +495,7 @@ class SyncClient {
    *
    * @return Returns etcdv3::ERROR_KEY_NOT_FOUND if the key does not exist.
    */
-  Response rm_if(std::string const& key, std::string const& old_value);
+  Response rm_if(const char* key, const char* old_value);
 
   /**
    * Removes an existing key only if it has a specific modification index value.
@@ -525,7 +506,7 @@ class SyncClient {
    *
    * @return Returns etcdv3::ERROR_KEY_NOT_FOUND if the key does not exist.
    */
-  Response rm_if(std::string const& key, int64_t old_index);
+  Response rm_if(const char* key, int64_t old_index);
 
   /**
    * Removes a directory node. Fails if the parent directory dos not exists or
@@ -536,20 +517,7 @@ class SyncClient {
    *
    * @return Returns etcdv3::ERROR_KEY_NOT_FOUND if the no key been deleted.
    */
-  Response rmdir(std::string const& key, bool recursive = false);
-
-  /**
-   * Removes multiple keys between [key, range_end).
-   *
-   * This overload for `const char *` is to avoid const char * to bool implicit
-   * casting.
-   *
-   * @param key is the directory to be created to be listed
-   * @param range_end is the end of key range to be removed.
-   *
-   * @return Returns etcdv3::ERROR_KEY_NOT_FOUND if the no key been deleted.
-   */
-  Response rmdir(std::string const& key, const char* range_end);
+  Response rmdir(const char* key, bool recursive = false);
 
   /**
    * Removes multiple keys between [key, range_end).
@@ -559,14 +527,14 @@ class SyncClient {
    *
    * @return Returns etcdv3::ERROR_KEY_NOT_FOUND if the no key been deleted.
    */
-  Response rmdir(std::string const& key, std::string const& range_end);
+  Response rmdir(const char* key, const char* range_end);
 
   /**
    * Gets a directory listing of the directory prefixed by the key.
    *
    * @param key is the key to be listed
    */
-  Response ls(std::string const& key);
+  Response ls(const char* key);
 
   /**
    * Gets a directory listing of the directory prefixed by the key.
@@ -576,7 +544,7 @@ class SyncClient {
    * default parameters to ensure backwards binary compatibility. 0 means no
    * limit.
    */
-  Response ls(std::string const& key, size_t const limit);
+  Response ls(const char* key, size_t const limit);
 
   /**
    * Gets a directory listing of the directory prefixed by the key with given
@@ -588,7 +556,7 @@ class SyncClient {
    * limit.
    * @param revision is the revision to be listed
    */
-  Response ls(std::string const& key, size_t const limit, int64_t revision);
+  Response ls(const char* key, size_t const limit, int64_t revision);
 
   /**
    * Gets a directory listing of the directory identified by the key and
@@ -597,7 +565,7 @@ class SyncClient {
    * @param key is the key to be listed
    * @param range_end is the end of key range to be listed
    */
-  Response ls(std::string const& key, std::string const& range_end);
+  Response ls(const char* key, const char* range_end);
 
   /**
    * Gets a directory listing of the directory identified by the key and
@@ -610,8 +578,7 @@ class SyncClient {
    * default parameters to ensure backwards binary compatibility. 0 means no
    * limit.
    */
-  Response ls(std::string const& key, std::string const& range_end,
-              size_t const limit);
+  Response ls(const char* key, const char* range_end, size_t const limit);
 
   /**
    * Gets a directory listing of the directory identified by the key and
@@ -625,8 +592,8 @@ class SyncClient {
    * limit.
    * @param revision is the revision to be listed
    */
-  Response ls(std::string const& key, std::string const& range_end,
-              size_t const limit, int64_t revision);
+  Response ls(const char* key, const char* range_end, size_t const limit,
+              int64_t revision);
 
   /**
    * Gets a directory listing of the directory prefixed by the key.
@@ -635,7 +602,7 @@ class SyncClient {
    *
    * @param key is the key to be listed
    */
-  Response keys(std::string const& key);
+  Response keys(const char* key);
 
   /**
    * Gets a directory listing of the directory prefixed by the key.
@@ -646,7 +613,7 @@ class SyncClient {
    * @param limit is the size limit of results to be listed, we don't use
    * default parameters to ensure backwards binary compatibility.
    */
-  Response keys(std::string const& key, size_t const limit);
+  Response keys(const char* key, size_t const limit);
 
   /**
    * Gets a directory listing of the directory prefixed by the key with
@@ -659,7 +626,7 @@ class SyncClient {
    * default parameters to ensure backwards binary compatibility.
    * @param revision is the revision to be listed
    */
-  Response keys(std::string const& key, size_t const limit, int64_t revision);
+  Response keys(const char* key, size_t const limit, int64_t revision);
 
   /**
    * List keys identified by the key and range_end, i.e., get all keys in the
@@ -670,7 +637,7 @@ class SyncClient {
    * @param key is the key to be listed
    * @param range_end is the end of key range to be listed
    */
-  Response keys(std::string const& key, std::string const& range_end);
+  Response keys(const char* key, const char* range_end);
 
   /**
    * List keys identified by the key and range_end, i.e., get all keys in the
@@ -683,8 +650,7 @@ class SyncClient {
    * @param limit is the size limit of results to be listed, we don't use
    * default parameters to ensure backwards binary compatibility.
    */
-  Response keys(std::string const& key, std::string const& range_end,
-                size_t const limit);
+  Response keys(const char* key, const char* range_end, size_t const limit);
 
   /**
    * List keys identified by the key and range_end, i.e., get all keys in the
@@ -698,8 +664,8 @@ class SyncClient {
    * default parameters to ensure backwards binary compatibility.
    * @param revision is the revision to be listed
    */
-  Response keys(std::string const& key, std::string const& range_end,
-                size_t const limit, int64_t revision);
+  Response keys(const char* key, const char* range_end, size_t const limit,
+                int64_t revision);
 
   /**
    * Watches for changes of a key or a subtree. Please note that if you watch
@@ -711,7 +677,7 @@ class SyncClient {
    * @param key is the value or directory to be watched
    * @param recursive if true watch a whole subtree
    */
-  Response watch(std::string const& key, bool recursive = false);
+  Response watch(const char* key, bool recursive = false);
 
   /**
    * Watches for changes of a key or a subtree from a specific index. The index
@@ -720,19 +686,7 @@ class SyncClient {
    * @param fromIndex the first index we are interested in
    * @param recursive if true watch a whole subtree
    */
-  Response watch(std::string const& key, int64_t fromIndex,
-                 bool recursive = false);
-
-  /**
-   * Watches for changes of a range of keys inside [key, range_end).
-   *
-   * This overload for `const char *` is to avoid const char * to bool implicit
-   * casting.
-   *
-   * @param key is the value or directory to be watched
-   * @param range_end is the end of key range to be removed.
-   */
-  Response watch(std::string const& key, const char* range_end);
+  Response watch(const char* key, int64_t fromIndex, bool recursive = false);
 
   /**
    * Watches for changes of a range of keys inside [key, range_end).
@@ -740,7 +694,7 @@ class SyncClient {
    * @param key is the value or directory to be watched
    * @param range_end is the end of key range to be removed.
    */
-  Response watch(std::string const& key, std::string const& range_end);
+  Response watch(const char* key, const char* range_end);
 
   /**
    * Watches for changes of a range of keys inside [key, range_end) from a
@@ -752,8 +706,7 @@ class SyncClient {
    * @param range_end is the end of key range to be removed.
    * @param fromIndex the first index we are interested in
    */
-  Response watch(std::string const& key, std::string const& range_end,
-                 int64_t fromIndex);
+  Response watch(const char* key, const char* range_end, int64_t fromIndex);
 
   /**
    * Grants a lease.
@@ -789,7 +742,7 @@ class SyncClient {
    * @param peer_urls is comma separated list of URLs for the new member.
    * @param is_learner is true if the added member is a learner.
    */
-  Response add_member(std::string const& peer_urls, bool is_learner);
+  Response add_member(const char* peer_urls, bool is_learner);
 
   /**
    * List all members, equivalent to `etcdctl member list`.
@@ -808,7 +761,7 @@ class SyncClient {
    * the library.
    * @param key is the key to be used to request the lock.
    */
-  Response lock(std::string const& key);
+  Response lock(const char* key);
 
   /**
    * Gains a lock at a key, using a default created lease, using the specified
@@ -817,20 +770,20 @@ class SyncClient {
    * @param key is the key to be used to request the lock.
    * @param lease_ttl is the TTL used to create a lease for the key.
    */
-  Response lock(std::string const& key, int lease_ttl);
+  Response lock(const char* key, int lease_ttl);
 
   /**
    * Gains a lock at a key, using a user-provided lease, the lifetime of the
    * lease won't be taken care of by the library.
    * @param key is the key to be used to request the lock.
    */
-  Response lock_with_lease(std::string const& key, int64_t lease_id);
+  Response lock_with_lease(const char* key, int64_t lease_id);
 
   /**
    * Releases a lock at a key.
    * @param key is the lock key to release.
    */
-  Response unlock(std::string const& lock_key);
+  Response unlock(const char* lock_key);
 
   /**
    * Execute a etcd transaction.
@@ -852,8 +805,7 @@ class SyncClient {
    *    - created rev:  the revision of the generated key
    *    - lease: the lease id of the election leader
    */
-  Response campaign(std::string const& name, int64_t lease_id,
-                    std::string const& value);
+  Response campaign(const char* name, int64_t lease_id, const char* value);
 
   /**
    * Updates the value of election with a new value, with leader key returns by
@@ -865,9 +817,8 @@ class SyncClient {
    * @param revision is the created revision of key-value returned by @campaign@
    * @param value is the new value to set.
    */
-  Response proclaim(std::string const& name, int64_t lease_id,
-                    std::string const& key, int64_t revision,
-                    std::string const& value);
+  Response proclaim(const char* name, int64_t lease_id, const char* key,
+                    int64_t revision, const char* value);
 
   /**
    * Get the current leader proclamation.
@@ -876,7 +827,7 @@ class SyncClient {
    *
    * @returns current election key and value.
    */
-  Response leader(std::string const& name);
+  Response leader(const char* name);
 
   /**
    * An observer that will cancel the associated election::observe request
@@ -902,7 +853,7 @@ class SyncClient {
    * @returns an observer that holds that action and will cancel the request
    * when being destructed.
    */
-  std::unique_ptr<Observer> observe(std::string const& name);
+  std::unique_ptr<Observer> observe(const char* name);
 
   /**
    * Updates the value of election with a new value, with leader key returns by
@@ -913,8 +864,8 @@ class SyncClient {
    * @param key is the generated associated key returned by @campaign@
    * @param revision is the created revision of key-value returned by @campaign@
    */
-  Response resign(std::string const& name, int64_t lease_id,
-                  std::string const& key, int64_t revision);
+  Response resign(const char* name, int64_t lease_id, const char* key,
+                  int64_t revision);
 
  private:
   // TODO: use std::unique_ptr<>
@@ -986,7 +937,7 @@ class SyncClient {
   /**
    * Return current auth token.
    */
-  const std::string& current_auth_token() const;
+  const char* current_auth_token() const;
 
   /**
    * Obtain the underlying gRPC channel.

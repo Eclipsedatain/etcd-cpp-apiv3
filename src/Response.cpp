@@ -69,16 +69,13 @@ etcd::Response::Response(const etcdv3::V3Response& reply,
   this->_members = reply.get_members();
 }
 
-etcd::Response::Response(int error_code, std::string const& error_message)
-    : _error_code(error_code), _error_message(error_message), _index(0) {}
-
-etcd::Response::Response(int error_code, char const* error_message)
+etcd::Response::Response(int error_code, const char* error_message)
     : _error_code(error_code), _error_message(error_message), _index(0) {}
 
 int etcd::Response::error_code() const { return _error_code; }
 
-std::string const& etcd::Response::error_message() const {
-  return _error_message;
+const char* etcd::Response::error_message() const {
+  return _error_message.c_str();
 }
 
 bool etcd::Response::is_ok() const { return error_code() == 0; }
@@ -91,7 +88,7 @@ bool etcd::Response::is_grpc_timeout() const {
   return _error_code == grpc::StatusCode::DEADLINE_EXCEEDED;
 }
 
-std::string const& etcd::Response::action() const { return _action; }
+const char* etcd::Response::action() const { return _action.c_str(); }
 
 int64_t etcd::Response::index() const { return _index; }
 
@@ -105,17 +102,19 @@ etcd::Value const& etcd::Response::value(int index) const {
   return _values[index];
 }
 
-etcd::Keys const& etcd::Response::keys() const { return _keys; }
+std::size_t etcd::Response::keys_size() const { return _keys.size(); }
 
-std::string const& etcd::Response::key(int index) const { return _keys[index]; }
+const char* etcd::Response::key(int index) const {
+  return _keys[index].c_str();
+}
 
 int64_t etcd::Response::compact_revision() const { return _compact_revision; }
 
 int64_t etcd::Response::watch_id() const { return _watch_id; }
 
-std::string const& etcd::Response::lock_key() const { return _lock_key; }
+const char* etcd::Response::lock_key() const { return _lock_key.c_str(); }
 
-std::string const& etcd::Response::name() const { return _name; }
+const char* etcd::Response::name() const { return _name.c_str(); }
 
 std::vector<etcd::Event> const& etcd::Response::events() const {
   return this->_events;

@@ -26,11 +26,11 @@ etcdv3::Transaction::Transaction() {
 
 etcdv3::Transaction::~Transaction() {}
 
-void etcdv3::Transaction::add_compare(std::string const& key,
+void etcdv3::Transaction::add_compare(const char* key,
                                       CompareTarget const& target,
                                       CompareResult const& result,
                                       Value const& target_value,
-                                      std::string const& range_end) {
+                                      const char* range_end) {
   switch (target) {
   case CompareTarget::VERSION:
     add_compare_version(key, result, target_value.version, range_end);
@@ -53,16 +53,16 @@ void etcdv3::Transaction::add_compare(std::string const& key,
   }
 }
 
-void etcdv3::Transaction::add_compare_version(std::string const& key,
+void etcdv3::Transaction::add_compare_version(const char* key,
                                               int64_t const& version,
-                                              std::string const& range_end) {
+                                              const char* range_end) {
   this->add_compare_version(key, CompareResult::EQUAL, version, range_end);
 }
 
-void etcdv3::Transaction::add_compare_version(std::string const& key,
+void etcdv3::Transaction::add_compare_version(const char* key,
                                               CompareResult const& result,
                                               int64_t const& version,
-                                              std::string const& range_end) {
+                                              const char* range_end) {
   auto compare = txn_request->add_compare();
   compare->set_result(detail::to_compare_result(result));
   compare->set_target(detail::to_compare_target(CompareTarget::VERSION));
@@ -71,17 +71,17 @@ void etcdv3::Transaction::add_compare_version(std::string const& key,
   compare->set_range_end(range_end);
 }
 
-void etcdv3::Transaction::add_compare_create(std::string const& key,
+void etcdv3::Transaction::add_compare_create(const char* key,
                                              int64_t const& create_revision,
-                                             std::string const& range_end) {
+                                             const char* range_end) {
   this->add_compare_create(key, CompareResult::EQUAL, create_revision,
                            range_end);
 }
 
-void etcdv3::Transaction::add_compare_create(std::string const& key,
+void etcdv3::Transaction::add_compare_create(const char* key,
                                              CompareResult const& result,
                                              int64_t const& create_revision,
-                                             std::string const& range_end) {
+                                             const char* range_end) {
   auto compare = txn_request->add_compare();
   compare->set_result(detail::to_compare_result(result));
   compare->set_target(detail::to_compare_target(CompareTarget::CREATE));
@@ -90,16 +90,16 @@ void etcdv3::Transaction::add_compare_create(std::string const& key,
   compare->set_range_end(range_end);
 }
 
-void etcdv3::Transaction::add_compare_mod(std::string const& key,
+void etcdv3::Transaction::add_compare_mod(const char* key,
                                           int64_t const& mod_revision,
-                                          std::string const& range_end) {
+                                          const char* range_end) {
   this->add_compare_mod(key, CompareResult::EQUAL, mod_revision, range_end);
 }
 
-void etcdv3::Transaction::add_compare_mod(std::string const& key,
+void etcdv3::Transaction::add_compare_mod(const char* key,
                                           CompareResult const& result,
                                           int64_t const& mod_revision,
-                                          std::string const& range_end) {
+                                          const char* range_end) {
   auto compare = txn_request->add_compare();
   compare->set_result(detail::to_compare_result(result));
   compare->set_target(detail::to_compare_target(CompareTarget::MOD));
@@ -108,16 +108,15 @@ void etcdv3::Transaction::add_compare_mod(std::string const& key,
   compare->set_range_end(range_end);
 }
 
-void etcdv3::Transaction::add_compare_value(std::string const& key,
-                                            std::string const& value,
-                                            std::string const& range_end) {
+void etcdv3::Transaction::add_compare_value(const char* key, const char* value,
+                                            const char* range_end) {
   this->add_compare_value(key, CompareResult::EQUAL, value, range_end);
 }
 
-void etcdv3::Transaction::add_compare_value(std::string const& key,
+void etcdv3::Transaction::add_compare_value(const char* key,
                                             CompareResult const& result,
-                                            std::string const& value,
-                                            std::string const& range_end) {
+                                            const char* value,
+                                            const char* range_end) {
   auto compare = txn_request->add_compare();
   compare->set_result(detail::to_compare_result(result));
   compare->set_target(detail::to_compare_target(CompareTarget::VALUE));
@@ -126,16 +125,16 @@ void etcdv3::Transaction::add_compare_value(std::string const& key,
   compare->set_range_end(range_end);
 }
 
-void etcdv3::Transaction::add_compare_lease(std::string const& key,
+void etcdv3::Transaction::add_compare_lease(const char* key,
                                             int64_t const& lease,
-                                            std::string const& range_end) {
+                                            const char* range_end) {
   this->add_compare_lease(key, CompareResult::EQUAL, lease, range_end);
 }
 
-void etcdv3::Transaction::add_compare_lease(std::string const& key,
+void etcdv3::Transaction::add_compare_lease(const char* key,
                                             CompareResult const& result,
                                             int64_t const& lease,
-                                            std::string const& range_end) {
+                                            const char* range_end) {
   auto compare = txn_request->add_compare();
   compare->set_result(detail::to_compare_result(result));
   compare->set_target(detail::to_compare_target(CompareTarget::LEASE));
@@ -144,8 +143,8 @@ void etcdv3::Transaction::add_compare_lease(std::string const& key,
   compare->set_range_end(range_end);
 }
 
-void etcdv3::Transaction::add_success_range(std::string const& key,
-                                            std::string const& range_end,
+void etcdv3::Transaction::add_success_range(const char* key,
+                                            const char* range_end,
                                             bool const recursive,
                                             const int64_t limit) {
   auto succ = txn_request->add_success();
@@ -155,8 +154,7 @@ void etcdv3::Transaction::add_success_range(std::string const& key,
   get_request->set_limit(limit);
 }
 
-void etcdv3::Transaction::add_success_put(std::string const& key,
-                                          std::string const& value,
+void etcdv3::Transaction::add_success_put(const char* key, const char* value,
                                           int64_t const leaseid,
                                           const bool prev_kv) {
   auto succ = txn_request->add_success();
@@ -167,8 +165,8 @@ void etcdv3::Transaction::add_success_put(std::string const& key,
   put_request->set_lease(leaseid);
 }
 
-void etcdv3::Transaction::add_success_delete(std::string const& key,
-                                             std::string const& range_end,
+void etcdv3::Transaction::add_success_delete(const char* key,
+                                             const char* range_end,
                                              bool const recursive,
                                              const bool prev_kv) {
   auto succ = txn_request->add_success();
@@ -185,8 +183,8 @@ void etcdv3::Transaction::add_success_txn(
   txn_request->CopyFrom(*txn->txn_request);
 }
 
-void etcdv3::Transaction::add_failure_range(std::string const& key,
-                                            std::string const& range_end,
+void etcdv3::Transaction::add_failure_range(const char* key,
+                                            const char* range_end,
                                             bool const recursive,
                                             const int64_t limit) {
   auto fail = txn_request->add_failure();
@@ -196,8 +194,7 @@ void etcdv3::Transaction::add_failure_range(std::string const& key,
   get_request->set_limit(limit);
 }
 
-void etcdv3::Transaction::add_failure_put(std::string const& key,
-                                          std::string const& value,
+void etcdv3::Transaction::add_failure_put(const char* key, const char* value,
                                           int64_t const leaseid,
                                           const bool prev_kv) {
   auto fail = txn_request->add_failure();
@@ -208,8 +205,8 @@ void etcdv3::Transaction::add_failure_put(std::string const& key,
   put_request->set_lease(leaseid);
 }
 
-void etcdv3::Transaction::add_failure_delete(std::string const& key,
-                                             std::string const& range_end,
+void etcdv3::Transaction::add_failure_delete(const char* key,
+                                             const char* range_end,
                                              bool const recursive,
                                              const bool prev_kv) {
   auto fail = txn_request->add_failure();
@@ -226,57 +223,59 @@ void etcdv3::Transaction::add_failure_txn(
   txn_request->CopyFrom(*txn->txn_request);
 }
 
-void etcdv3::Transaction::setup_compare_and_create(
-    std::string const& key, std::string const& prev_value,
-    std::string const& create_key, std::string const& value,
-    int64_t const leaseid) {
+void etcdv3::Transaction::setup_compare_and_create(const char* key,
+                                                   const char* prev_value,
+                                                   const char* create_key,
+                                                   const char* value,
+                                                   int64_t const leaseid) {
   this->add_compare_value(key, CompareResult::EQUAL, prev_value);
   this->add_success_put(create_key, value, leaseid);
   this->add_failure_range(key);
 }
 
-void etcdv3::Transaction::setup_compare_or_create(std::string const& key,
-                                                  std::string const& prev_value,
-                                                  std::string const& create_key,
-                                                  std::string const& value,
+void etcdv3::Transaction::setup_compare_or_create(const char* key,
+                                                  const char* prev_value,
+                                                  const char* create_key,
+                                                  const char* value,
                                                   int64_t const leaseid) {
   this->add_compare_value(key, CompareResult::NOT_EQUAL, prev_value);
   this->add_success_put(create_key, value, leaseid);
   this->add_failure_range(key);
 }
 
-void etcdv3::Transaction::setup_compare_and_swap(std::string const& key,
-                                                 std::string const& prev_value,
-                                                 std::string const& value,
+void etcdv3::Transaction::setup_compare_and_swap(const char* key,
+                                                 const char* prev_value,
+                                                 const char* value,
                                                  int64_t const leaseid) {
   this->add_compare_value(key, CompareResult::EQUAL, prev_value);
   this->add_success_put(key, value, leaseid);
   this->add_failure_range(key);
 }
 
-void etcdv3::Transaction::setup_compare_or_swap(std::string const& key,
-                                                std::string const& prev_value,
-                                                std::string const& value,
+void etcdv3::Transaction::setup_compare_or_swap(const char* key,
+                                                const char* prev_value,
+                                                const char* value,
                                                 int64_t const leaseid) {
   this->add_compare_value(key, CompareResult::NOT_EQUAL, prev_value);
   this->add_success_put(key, value, leaseid);
   this->add_failure_range(key);
 }
 
-void etcdv3::Transaction::setup_compare_and_delete(
-    std::string const& key, std::string const& prev_value,
-    std::string const& delete_key, std::string const& range_end,
-    const bool recursive) {
+void etcdv3::Transaction::setup_compare_and_delete(const char* key,
+                                                   const char* prev_value,
+                                                   const char* delete_key,
+                                                   const char* range_end,
+                                                   const bool recursive) {
   this->add_compare_value(key, CompareResult::EQUAL, prev_value);
   this->add_success_delete(delete_key, range_end, recursive,
                            true /* for backwards compatibility */);
   this->add_failure_range(key);
 }
 
-void etcdv3::Transaction::setup_compare_or_delete(std::string const& key,
-                                                  std::string const& prev_value,
-                                                  std::string const& delete_key,
-                                                  std::string const& range_end,
+void etcdv3::Transaction::setup_compare_or_delete(const char* key,
+                                                  const char* prev_value,
+                                                  const char* delete_key,
+                                                  const char* range_end,
                                                   const bool recursive) {
   this->add_compare_value(key, CompareResult::NOT_EQUAL, prev_value);
   this->add_success_delete(delete_key, range_end, recursive,
@@ -284,57 +283,59 @@ void etcdv3::Transaction::setup_compare_or_delete(std::string const& key,
   this->add_failure_range(key);
 }
 
-void etcdv3::Transaction::setup_compare_and_create(
-    std::string const& key, const int64_t prev_revision,
-    std::string const& create_key, std::string const& value,
-    int64_t const leaseid) {
+void etcdv3::Transaction::setup_compare_and_create(const char* key,
+                                                   const int64_t prev_revision,
+                                                   const char* create_key,
+                                                   const char* value,
+                                                   int64_t const leaseid) {
   this->add_compare_mod(key, CompareResult::EQUAL, prev_revision);
   this->add_success_put(create_key, value, leaseid);
   this->add_failure_range(key);
 }
 
-void etcdv3::Transaction::setup_compare_or_create(std::string const& key,
+void etcdv3::Transaction::setup_compare_or_create(const char* key,
                                                   const int64_t prev_revision,
-                                                  std::string const& create_key,
-                                                  std::string const& value,
+                                                  const char* create_key,
+                                                  const char* value,
                                                   int64_t const leaseid) {
   this->add_compare_mod(key, CompareResult::NOT_EQUAL, prev_revision);
   this->add_success_put(create_key, value, leaseid);
   this->add_failure_range(key);
 }
 
-void etcdv3::Transaction::setup_compare_and_swap(std::string const& key,
+void etcdv3::Transaction::setup_compare_and_swap(const char* key,
                                                  const int64_t prev_revision,
-                                                 std::string const& value,
+                                                 const char* value,
                                                  int64_t const leaseid) {
   this->add_compare_mod(key, CompareResult::EQUAL, prev_revision);
   this->add_success_put(key, value, leaseid);
   this->add_failure_range(key);
 }
 
-void etcdv3::Transaction::setup_compare_or_swap(std::string const& key,
+void etcdv3::Transaction::setup_compare_or_swap(const char* key,
                                                 const int64_t prev_revision,
-                                                std::string const& value,
+                                                const char* value,
                                                 int64_t const leaseid) {
   this->add_compare_mod(key, CompareResult::NOT_EQUAL, prev_revision);
   this->add_success_put(key, value, leaseid);
   this->add_failure_range(key);
 }
 
-void etcdv3::Transaction::setup_compare_and_delete(
-    std::string const& key, const int64_t prev_revision,
-    std::string const& delete_key, std::string const& range_end,
-    const bool recursive) {
+void etcdv3::Transaction::setup_compare_and_delete(const char* key,
+                                                   const int64_t prev_revision,
+                                                   const char* delete_key,
+                                                   const char* range_end,
+                                                   const bool recursive) {
   this->add_compare_mod(key, CompareResult::EQUAL, prev_revision);
   this->add_success_delete(delete_key, range_end, recursive,
                            true /* for backwards compatibility */);
   this->add_failure_range(key);
 }
 
-void etcdv3::Transaction::setup_compare_or_delete(std::string const& key,
+void etcdv3::Transaction::setup_compare_or_delete(const char* key,
                                                   const int64_t prev_revision,
-                                                  std::string const& delete_key,
-                                                  std::string const& range_end,
+                                                  const char* delete_key,
+                                                  const char* range_end,
                                                   const bool recursive) {
   this->add_compare_mod(key, CompareResult::NOT_EQUAL, prev_revision);
   this->add_success_delete(delete_key, range_end, recursive,
@@ -342,18 +343,16 @@ void etcdv3::Transaction::setup_compare_or_delete(std::string const& key,
   this->add_failure_range(key);
 }
 
-void etcdv3::Transaction::setup_put(std::string const& key,
-                                    std::string const& value) {
+void etcdv3::Transaction::setup_put(const char* key, const char* value) {
   this->add_success_put(key, value);
 }
 
-void etcdv3::Transaction::setup_delete(std::string const& key) {
+void etcdv3::Transaction::setup_delete(const char* key) {
   this->add_success_delete(key, "", false,
                            true /* for backwards compatibility */);
 }
 
-void etcdv3::Transaction::setup_delete(std::string const& key,
-                                       std::string const& range_end,
+void etcdv3::Transaction::setup_delete(const char* key, const char* range_end,
                                        const bool recursive) {
   this->add_success_delete(key, range_end, recursive,
                            true /* for backwards compatibility */);

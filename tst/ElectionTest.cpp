@@ -12,12 +12,12 @@ static const std::string etcd_url =
     etcdv3::detail::resolve_etcd_endpoints("http://127.0.0.1:2379");
 
 TEST_CASE("setup") {
-  etcd::Client etcd(etcd_url);
+  etcd::Client etcd(etcd_url.c_str());
   etcd.rmdir("/test", true).wait();
 }
 
 TEST_CASE("campaign and resign") {
-  etcd::Client etcd(etcd_url);
+  etcd::Client etcd(etcd_url.c_str());
 
   auto keepalive = etcd.leasekeepalive(60).get();
   auto lease_id = keepalive->Lease();
@@ -30,8 +30,8 @@ TEST_CASE("campaign and resign") {
   {
     auto resp2 = etcd.leader("test").get();
     REQUIRE(0 == resp2.error_code());
-    REQUIRE(resp1.value().key() == resp2.value().key());
-    REQUIRE("xxxx" == resp2.value().as_string());
+    REQUIRE(std::string(resp1.value().key()) == resp2.value().key());
+    REQUIRE(std::string("xxxx") == resp2.value().as_string());
   }
 
   // proclaim
@@ -44,8 +44,8 @@ TEST_CASE("campaign and resign") {
   {
     auto resp4 = etcd.leader("test").get();
     REQUIRE(0 == resp4.error_code());
-    REQUIRE(resp1.value().key() == resp4.value().key());
-    REQUIRE("tttt" == resp4.value().as_string());
+    REQUIRE(std::string(resp1.value().key()) == resp4.value().key());
+    REQUIRE(std::string("tttt") == resp4.value().as_string());
   }
 
   // resign
@@ -56,7 +56,7 @@ TEST_CASE("campaign and resign") {
 }
 
 TEST_CASE("campaign and observe") {
-  etcd::Client etcd(etcd_url);
+  etcd::Client etcd(etcd_url.c_str());
 
   auto keepalive = etcd.leasekeepalive(60).get();
   auto lease_id = keepalive->Lease();
@@ -94,7 +94,7 @@ TEST_CASE("campaign and observe") {
     {
       auto resp4 = etcd.leader("test").get();
       REQUIRE(0 == resp4.error_code());
-      REQUIRE(resp1.value().key() == resp4.value().key());
+      REQUIRE(std::string(resp1.value().key()) == resp4.value().key());
       REQUIRE("tttt - " + std::to_string(i) == resp4.value().as_string());
     }
 
@@ -110,6 +110,6 @@ TEST_CASE("campaign and observe") {
 }
 
 TEST_CASE("cleanup") {
-  etcd::Client etcd(etcd_url);
+  etcd::Client etcd(etcd_url.c_str());
   etcd.rmdir("/test", true).get();
 }

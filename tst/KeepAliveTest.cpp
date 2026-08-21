@@ -14,7 +14,7 @@ static std::string etcd_uri =
     etcdv3::detail::resolve_etcd_endpoints("http://127.0.0.1:2379");
 
 TEST_CASE("keepalive revoke and check if alive") {
-  etcd::Client etcd(etcd_uri);
+  etcd::Client etcd(etcd_uri.c_str());
 
   // create a lease with 30 seconds TTL
   auto keepalive = etcd.leasekeepalive(30).get();
@@ -37,7 +37,7 @@ TEST_CASE("keepalive revoke and check if alive") {
 }
 
 TEST_CASE("keepalive won't expire") {
-  etcd::Client etcd(etcd_uri);
+  etcd::Client etcd(etcd_uri.c_str());
 
   const int64_t ttl = 3;
   const std::string key = "key";
@@ -45,7 +45,7 @@ TEST_CASE("keepalive won't expire") {
 
   etcd::Response resp = etcd.leasegrant(ttl).get();
   auto lease_id = resp.value().lease();
-  etcd.add(key, meta_str, lease_id);
+  etcd.add(key.c_str(), meta_str.c_str(), lease_id);
 
 #ifndef _ETCD_NO_EXCEPTIONS
   std::function<void(std::exception_ptr)> handler =
@@ -68,7 +68,7 @@ TEST_CASE("keepalive won't expire") {
 }
 
 TEST_CASE("keepalive auto-grant") {
-  etcd::Client etcd(etcd_uri);
+  etcd::Client etcd(etcd_uri.c_str());
 
   // create a lease without pre-granted lease id
   auto keepalive = std::make_shared<etcd::KeepAlive>(etcd, 10 /* ttl */);

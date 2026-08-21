@@ -43,19 +43,19 @@ pid_t start_etcd_server(const std::string& etcd_path,
 }
 
 TEST_CASE("add member") {
-  etcd::Client etcd(etcd_url);
+  etcd::Client etcd(etcd_url.c_str());
   etcd::Response res = etcd.list_member().get();
   REQUIRE(res.is_ok());
   CHECK(1 == res.members().size());
 
   std::string member_name = res.members()[0].get_name();
-  std::string prev_peer_urls = res.members()[0].get_peerURLs()[0];
+  std::string prev_peer_urls = res.members()[0].peer_url(0);
 
   // Add a new member
   std::string peer_urls = "http://127.0.0.1:33691";
   std::string client_urls = "http://127.0.0.1:33690";
   bool is_learner = false;
-  res = etcd.add_member(peer_urls, is_learner).get();
+  res = etcd.add_member(peer_urls.c_str(), is_learner).get();
   REQUIRE(res.is_ok());
 
   // Create the directory for the new etcd server
@@ -95,7 +95,7 @@ TEST_CASE("add member") {
 }
 
 TEST_CASE("member remove") {
-  etcd::Client etcd(etcd_url);
+  etcd::Client etcd(etcd_url.c_str());
   etcd::Response res = etcd.list_member().get();
   REQUIRE(res.is_ok());
   CHECK(2 == res.members().size());

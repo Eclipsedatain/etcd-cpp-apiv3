@@ -39,7 +39,7 @@ void wait_for_connection(std::string endpoints) {
   while (true) {
 #ifndef _ETCD_NO_EXCEPTIONS
     try {
-      etcd::Client client(endpoints);
+      etcd::Client client(endpoints.c_str());
       if (client.head().get().is_ok()) {
         break;
       }
@@ -47,7 +47,7 @@ void wait_for_connection(std::string endpoints) {
       // pass
     }
 #else
-    etcd::Client client(endpoints);
+    etcd::Client client(endpoints.c_str());
     if (client.head().get().is_ok()) {
       break;
     }
@@ -61,14 +61,14 @@ void initialize_watcher(const std::string& endpoints, const std::string& prefix,
                         std::shared_ptr<etcd::Watcher>& watcher) {
   // wait until the endpoints turn to be available
   wait_for_connection(endpoints);
-  etcd::Client client(endpoints);
+  etcd::Client client(endpoints.c_str());
 
   // Check if the failed one has been cancelled first
   if (watcher && watcher->Cancelled()) {
     std::cout << "watcher's reconnect loop been cancelled" << std::endl;
     return;
   }
-  watcher.reset(new etcd::Watcher(client, prefix, callback, true));
+  watcher.reset(new etcd::Watcher(client, prefix.c_str(), callback, true));
 
   // Note that lambda requires `mutable`qualifier.
   watcher->Wait(
@@ -94,16 +94,18 @@ TEST_CASE("watch should can be re-established") {
   for (int round = 0; round < 100000; ++round) {
 #ifndef _ETCD_NO_EXCEPTIONS
     try {
-      etcd::Client client(etcd_url);
-      auto response =
-          client.set(my_prefix + "/foo", "bar-" + std::to_string(round)).get();
+      etcd::Client client(etcd_url.c_str());
+      auto key = my_prefix + "/foo";
+      auto value = "bar-" + std::to_string(round);
+      auto response = client.set(key.c_str(), value.c_str()).get();
     } catch (...) {
       // pass
     }
 #else
-    etcd::Client client(etcd_url);
-    auto response =
-        client.set(my_prefix + "/foo", "bar-" + std::to_string(round)).get();
+    etcd::Client client(etcd_url.c_str());
+    auto key = my_prefix + "/foo";
+    auto value = "bar-" + std::to_string(round);
+    auto response = client.set(key.c_str(), value.c_str()).get();
 #endif
 
     std::this_thread::sleep_for(std::chrono::seconds(2));
@@ -116,16 +118,18 @@ TEST_CASE("watch should can be re-established") {
   for (int round = 10; round < 20; ++round) {
 #ifndef _ETCD_NO_EXCEPTIONS
     try {
-      etcd::Client client(etcd_url);
-      auto response =
-          client.set(my_prefix + "/foo", "bar-" + std::to_string(round)).get();
+      etcd::Client client(etcd_url.c_str());
+      auto key = my_prefix + "/foo";
+      auto value = "bar-" + std::to_string(round);
+      auto response = client.set(key.c_str(), value.c_str()).get();
     } catch (...) {
       // pass
     }
 #else
-    etcd::Client client(etcd_url);
-    auto response =
-        client.set(my_prefix + "/foo", "bar-" + std::to_string(round)).get();
+    etcd::Client client(etcd_url.c_str());
+    auto key = my_prefix + "/foo";
+    auto value = "bar-" + std::to_string(round);
+    auto response = client.set(key.c_str(), value.c_str()).get();
 #endif
 
     std::this_thread::sleep_for(std::chrono::seconds(2));

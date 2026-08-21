@@ -29,11 +29,11 @@ etcd::Value::Value(mvccpb::KeyValue const& kv) {
   _ttl = -1;
 }
 
-std::string const& etcd::Value::key() const { return _key; }
+const char* etcd::Value::key() const { return _key.c_str(); }
 
 bool etcd::Value::is_dir() const { return dir; }
 
-std::string const& etcd::Value::as_string() const { return value; }
+const char* etcd::Value::as_string() const { return value.c_str(); }
 
 int64_t etcd::Value::created_index() const { return created; }
 

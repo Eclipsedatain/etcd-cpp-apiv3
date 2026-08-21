@@ -144,6 +144,23 @@ asynchronous runtime requires `cpprestsdk` and will setup a thread pool in the b
 **Warning: users cannot link both `libetcd-cpp-api.{a,so,dylib,lib,dll}` and `libetcd-cpp-api-core.{a,so,dylib,lib,dll}`
 to same program.**
 
+### String parameters and results
+
+Public string parameters use NUL-terminated `const char*` values so C++
+standard-library string objects do not cross the shared-library boundary. Pass
+an existing `std::string` with `.c_str()`:
+
+```c++
+  std::string key = "/service/config";
+  etcd.get(key.c_str());
+```
+
+String pointers returned by `Response`, `Value`, `Member`, `Client`, and
+`SyncClient` refer to storage owned by the object that returned them. Do not
+free them, and copy them before the owning object is destroyed or modified.
+String inputs must not be null. Embedded NUL bytes are not supported by the
+NUL-terminated interface.
+
 ## Usage
 
 ```c++
@@ -405,7 +422,7 @@ The `class etcd::Response` may yield an error code and error message when error 
 
 ```cpp
   int error_code() const;
-  std::string const & error_message() const;
+  const char* error_message() const;
 
   bool is_ok() const;
 ```
@@ -533,7 +550,7 @@ some specific conditions.
 Values can be deleted with the `rm` method passing the key to be deleted as a parameter. The key
 should point to an existing value. There are conditional variations for deletion too.
 
-* `rm(std::string const& key)` unconditionally deletes the given key
+* `rm(const char* key)` unconditionally deletes the given key
 * `rm_if(key, old_value)` deletes an already existing value but only if the previous
   value equals with old_value. If the values does not match returns with "Compare failed" error
   (code `ERROR_COMPARE_FAILED`)
@@ -581,16 +598,17 @@ keys defined by the prefix. mkdir method is removed since etcdv3 treats everythi
    + While in etcdv2 cpp client it will return "key1" and "/test/new_dir" directory should
      be created first before you can set "key1".
 
-   When you list a directory the response object's `keys()` and `values()` methods gives
-   you a vector of key names and values. The `value()` method with an integer parameter also
-   returns with the i-th element of the values vector, so `response.values()[i] == response.value(i)`.
+   When you list a directory, `keys_size()` reports the number of key names and
+   `key(i)` returns each name. The `values()` method gives you the values vector.
+   The `value()` method with an integer parameter also returns the i-th element,
+   so `response.values()[i] == response.value(i)`.
 
    ```c++
      etcd::Client etcd("http://127.0.0.1:2379");
      etcd::Response resp = etcd.ls("/test/new_dir").get();
-     for (int i = 0; i < resp.keys().size(); ++i)
+     for (int i = 0; i < resp.keys_size(); ++i)
      {
-       std::cout << resp.keys(i);
+       std::cout << resp.key(i);
        std::cout << " = " << resp.value(i).as_string() << std::endl;
      }
    ```
@@ -600,9 +618,9 @@ keys defined by the prefix. mkdir method is removed since etcdv3 treats everythi
    ```c++
      etcd::Client etcd("http://127.0.0.1:2379");
      etcd::Response resp = etcd.keys("/test/new_dir").get();
-     for (int i = 0; i < resp.keys().size(); ++i)
+     for (int i = 0; i < resp.keys_size(); ++i)
      {
-       std::cout << resp.keys(i);
+       std::cout << resp.key(i);
      }
    ```
 
@@ -611,7 +629,8 @@ keys defined by the prefix. mkdir method is removed since etcdv3 treats everythi
    If you want the delete recursively then you have to pass a second `true` parameter
    to rmdir and supply a key. This key will be treated as a prefix. All keys that match the
    prefix will be deleted. All deleted keys will be placed in `response.values()` and
-   `response.keys()`. This parameter defaults to `false`.
+   keys available through `response.keys_size()` and `response.key(i)`. This
+   parameter defaults to `false`.
 
    ```c++
      etcd::Client etcd("http://127.0.0.1:2379");
@@ -619,9 +638,9 @@ keys defined by the prefix. mkdir method is removed since etcdv3 treats everythi
      etcd.set("/test/key2", "bar");
      etcd.set("/test/key3", "foo_bar");
      etcd::Response resp = etcd.rmdir("/test", true).get();
-     for (int i = 0; i < resp.keys().size(); ++i)
+     for (int i = 0; i < resp.keys_size(); ++i)
      {
-       std::cout << resp.keys(i);
+       std::cout << resp.key(i);
        std::cout << " = " << resp.value(i).as_string() << std::endl;
      }
    ```
@@ -631,18 +650,10 @@ keys defined by the prefix. mkdir method is removed since etcdv3 treats everythi
 
 ### Using binary data as key and value
 
-Etcd itself support using arbitrary binary data as the key and value, i.e., the key and value
-can contain `\NUL` (`\0`) and not necessary NUL-terminated strings. `std::string` in C++ supports
-embed `\0` as well, but please note that when constructing `std::string` from a C-style string
-the string will be terminated by the first `\0` character. Rather, you need to use the constructor
-with the `count` parameter explicitly. When unpack a `std::string` that contains `\0`, you need
-`.data()`,
-
-```c++
-  std::string key = "key-foo\0bar";
-  std::string value = "value-foo\0bar";
-  etcd.put(key, value).wait();
-```
+The public API accepts NUL-terminated `const char*` values. Embedded NUL bytes
+therefore cannot be represented: input is terminated at the first `\0` byte.
+Etcd supports arbitrary binary keys and values, but this C++ API does not expose
+a length-aware binary input interface.
 
 ### Lock
 
@@ -763,7 +774,7 @@ void initialize_watcher(const std::string& endpoints,
                         const std::string& prefix,
                         std::function<void(etcd::Response)> callback,
                         std::shared_ptr<etcd::Watcher>& watcher) {
-  etcd::Client client(endpoints);
+  etcd::Client client(endpoints.c_str());
   wait_for_connection(client);
 
   // Check if the failed one has been cancelled first
@@ -771,7 +782,7 @@ void initialize_watcher(const std::string& endpoints,
     std::cout << "watcher's reconnect loop been cancelled" << std::endl;
     return;
   }
-  watcher.reset(new etcd::Watcher(client, prefix, callback, true));
+  watcher.reset(new etcd::Watcher(client, prefix.c_str(), callback, true));
 
   // Note that lambda requires `mutable`qualifier.
   watcher->Wait([endpoints, prefix, callback,
@@ -907,11 +918,13 @@ High-level APIs (e.g., `compare_and_create`, `compare_and_swap`) are also provid
 ```cpp
   auto fetch_and_add = [](etcd::Client& client,
                           std::string const& key) -> void {
-    auto value = stoi(client.get(key).get().value().as_string());
+    auto value = stoi(client.get(key.c_str()).get().value().as_string());
     while (true) {
       auto txn = etcdv3::Transaction();
-      txn.setup_compare_and_swap(key, std::to_string(value),
-                                 std::to_string(value + 1));
+      auto old_value = std::to_string(value);
+      auto new_value = std::to_string(value + 1);
+      txn.setup_compare_and_swap(key.c_str(), old_value.c_str(),
+                                 new_value.c_str());
       etcd::Response resp = client.txn(txn).get();
       if (resp.is_ok()) {
         break;
@@ -930,19 +943,19 @@ Etcd v3's [election APIs](https://github.com/etcd-io/etcd/blob/main/server/etcds
 are supported via the following interfaces,
 
 ```c++
-pplx::task<Response> campaign(std::string const &name, int64_t lease_id,
-                              std::string const &value);
+pplx::task<Response> campaign(const char* name, int64_t lease_id,
+                              const char* value);
 
-pplx::task<Response> proclaim(std::string const &name, int64_t lease_id,
-                              std::string const &key, int64_t revision,
-                              std::string const &value);
+pplx::task<Response> proclaim(const char* name, int64_t lease_id,
+                              const char* key, int64_t revision,
+                              const char* value);
 
-pplx::task<Response> leader(std::string const &name);
+pplx::task<Response> leader(const char* name);
 
-std::unique_ptr<SyncClient::Observer> observe(std::string const &name);
+std::unique_ptr<SyncClient::Observer> observe(const char* name);
 
-pplx::task<Response> resign(std::string const &name, int64_t lease_id,
-                            std::string const &key, int64_t revision);
+pplx::task<Response> resign(const char* name, int64_t lease_id,
+                            const char* key, int64_t revision);
 ```
 
 Note that if grpc timeout is set, `campaign()` will return an timeout error response if it

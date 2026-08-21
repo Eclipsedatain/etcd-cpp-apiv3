@@ -14,27 +14,27 @@ static const std::string etcd_url =
     etcdv3::detail::resolve_etcd_endpoints("http://127.0.0.1:2379");
 
 TEST_CASE("lock and unlock") {
-  etcd::Client etcd(etcd_url);
+  etcd::Client etcd(etcd_url.c_str());
 
   // lock
   etcd::Response resp1 = etcd.lock("/test/abcd").get();
-  CHECK("lock" == resp1.action());
+  CHECK(std::string("lock") == resp1.action());
   REQUIRE(resp1.is_ok());
   REQUIRE(0 == resp1.error_code());
 
   // unlock
   etcd::Response resp2 = etcd.unlock(resp1.lock_key()).get();
-  CHECK("unlock" == resp2.action());
+  CHECK(std::string("unlock") == resp2.action());
   REQUIRE(resp2.is_ok());
   REQUIRE(0 == resp2.error_code());
 }
 
 TEST_CASE("double lock will fail") {
-  etcd::Client etcd(etcd_url);
+  etcd::Client etcd(etcd_url.c_str());
 
   // lock
   etcd::Response resp1 = etcd.lock("/test/abcd").get();
-  CHECK("lock" == resp1.action());
+  CHECK(std::string("lock") == resp1.action());
   REQUIRE(resp1.is_ok());
   REQUIRE(0 == resp1.error_code());
 
@@ -44,7 +44,7 @@ TEST_CASE("double lock will fail") {
   auto second_lock_thr = std::thread([&]() {
     // lock again
     etcd::Response resp2 = etcd.lock("/test/abcd").get();
-    CHECK("lock" == resp2.action());
+    CHECK(std::string("lock") == resp2.action());
     REQUIRE(resp2.is_ok());
     REQUIRE(0 == resp2.error_code());
     lock_key = resp2.lock_key();
@@ -56,7 +56,7 @@ TEST_CASE("double lock will fail") {
   auto first_lock_thr = std::thread([&]() {
     // check the lock key exists.
     etcd::Response resp3 = etcd.get(resp1.lock_key()).get();
-    CHECK("get" == resp3.action());
+    CHECK(std::string("get") == resp3.action());
     REQUIRE(resp3.is_ok());
     REQUIRE(0 == resp3.error_code());
 
@@ -68,8 +68,8 @@ TEST_CASE("double lock will fail") {
     // unlock the first lock
     first_lock_release = true;
 
-    etcd::Response resp4 = etcd.unlock(lock_key).get();
-    CHECK("unlock" == resp4.action());
+    etcd::Response resp4 = etcd.unlock(lock_key.c_str()).get();
+    CHECK(std::string("unlock") == resp4.action());
     REQUIRE(resp4.is_ok());
     REQUIRE(0 == resp4.error_code());
   });
@@ -78,28 +78,28 @@ TEST_CASE("double lock will fail") {
   second_lock_thr.join();
 
   // cleanup: unlock the second lock
-  etcd::Response resp5 = etcd.unlock(lock_key).get();
-  CHECK("unlock" == resp5.action());
+  etcd::Response resp5 = etcd.unlock(lock_key.c_str()).get();
+  CHECK(std::string("unlock") == resp5.action());
   REQUIRE(resp5.is_ok());
   REQUIRE(0 == resp5.error_code());
 }
 
 TEST_CASE("lock could be timeout") {
-  etcd::Client etcd(etcd_url);
+  etcd::Client etcd(etcd_url.c_str());
 
   // setup the timeout
   etcd.set_grpc_timeout(std::chrono::seconds(5));
 
   // lock
   etcd::Response resp1 = etcd.lock("/test/abcd").get();
-  CHECK("lock" == resp1.action());
+  CHECK(std::string("lock") == resp1.action());
   REQUIRE(resp1.is_ok());
   REQUIRE(0 == resp1.error_code());
 
   auto lock_in_another_thread = std::thread([&]() {
     // lock again
     etcd::Response resp2 = etcd.lock("/test/abcd").get();
-    CHECK("lock" == resp2.action());
+    CHECK(std::string("lock") == resp2.action());
     REQUIRE(resp2.is_grpc_timeout());
   });
 
@@ -107,13 +107,13 @@ TEST_CASE("lock could be timeout") {
 
   // cleanup: unlock the second lock
   etcd::Response resp5 = etcd.unlock(resp1.lock_key()).get();
-  CHECK("unlock" == resp5.action());
+  CHECK(std::string("unlock") == resp5.action());
   REQUIRE(resp5.is_ok());
   REQUIRE(0 == resp5.error_code());
 }
 
 TEST_CASE("lock using lease") {
-  etcd::Client etcd(etcd_url);
+  etcd::Client etcd(etcd_url.c_str());
 
   bool failed = false;
 
@@ -144,7 +144,7 @@ TEST_CASE("lock using lease") {
 
     // lock
     etcd::Response resp1 = etcd.lock_with_lease("/test/abcd", lease_id).get();
-    CHECK("lock" == resp1.action());
+    CHECK(std::string("lock") == resp1.action());
     REQUIRE(resp1.is_ok());
     REQUIRE(0 == resp1.error_code());
 
@@ -158,7 +158,7 @@ TEST_CASE("lock using lease") {
 
     // unlock
     etcd::Response resp2 = etcd.unlock(resp1.lock_key()).get();
-    CHECK("unlock" == resp2.action());
+    CHECK(std::string("unlock") == resp2.action());
     REQUIRE(resp2.is_ok());
     REQUIRE(0 == resp2.error_code());
 
@@ -177,7 +177,7 @@ TEST_CASE("lock using lease") {
 
     // lock
     etcd::Response resp1 = etcd.lock_with_lease("/test/abcd", lease_id).get();
-    CHECK("lock" == resp1.action());
+    CHECK(std::string("lock") == resp1.action());
     REQUIRE(resp1.is_ok());
     REQUIRE(0 == resp1.error_code());
 
@@ -191,7 +191,7 @@ TEST_CASE("lock using lease") {
 
     // unlock
     etcd::Response resp2 = etcd.unlock(resp1.lock_key()).get();
-    CHECK("unlock" == resp2.action());
+    CHECK(std::string("unlock") == resp2.action());
     REQUIRE(resp2.is_ok());
     REQUIRE(0 == resp2.error_code());
 
@@ -201,7 +201,7 @@ TEST_CASE("lock using lease") {
 }
 
 TEST_CASE("concurrent lock & unlock") {
-  etcd::Client etcd(etcd_url);
+  etcd::Client etcd(etcd_url.c_str());
   std::string const lock_key = "/test/test_key";
 
   constexpr size_t trials = 192;
@@ -210,7 +210,7 @@ TEST_CASE("concurrent lock & unlock") {
       [&etcd](std::string const& key, const size_t index) {
         std::cout << "start lock for " << key << ", index is " << index
                   << std::endl;
-        auto resp = etcd.lock(key).get();
+        auto resp = etcd.lock(key.c_str()).get();
         std::cout << "lock for " << index << " is ok, starts sleeping: ..."
                   << resp.error_message() << std::endl
                   << std::flush;
@@ -237,7 +237,7 @@ TEST_CASE("concurrent lock & unlock") {
 }
 
 TEST_CASE("concurrent lock & unlock with a put in between") {
-  etcd::Client etcd(etcd_url);
+  etcd::Client etcd(etcd_url.c_str());
   std::string const lock_key = "/test/test_key";
 
   constexpr size_t trials = 128;
@@ -245,12 +245,12 @@ TEST_CASE("concurrent lock & unlock with a put in between") {
   std::function<void(std::string const&, const size_t)> locker =
       [&etcd](std::string const& key, const size_t index) {
         std::cout << "start lock for " << index << std::endl;
-        auto resp = etcd.lock(key, true).get();
+        auto resp = etcd.lock(key.c_str(), true).get();
         std::cout << "lock for " << index << " is ok, start put and unlock: ..."
                   << resp.error_message() << std::endl;
         REQUIRE(resp.is_ok());
-        auto put_resp =
-            etcd.put("/test/test_put", "hello" + std::to_string(index)).get();
+        auto value = "hello" + std::to_string(index);
+        auto put_resp = etcd.put("/test/test_put", value.c_str()).get();
         REQUIRE(put_resp.is_ok());
         REQUIRE(etcd.unlock(resp.lock_key()).get().is_ok());
         std::cout << "thread " << index << " been unlocked" << std::endl;

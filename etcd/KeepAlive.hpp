@@ -25,10 +25,9 @@ class KeepAlive {
  public:
   KeepAlive(Client const& client, int ttl, int64_t lease_id = 0);
   KeepAlive(SyncClient const& client, int ttl, int64_t lease_id = 0);
-  KeepAlive(std::string const& address, int ttl, int64_t lease_id = 0);
-  KeepAlive(std::string const& address, std::string const& username,
-            std::string const& password, int ttl, int64_t lease_id = 0,
-            int const auth_token_ttl = 300);
+  KeepAlive(const char* address, int ttl, int64_t lease_id = 0);
+  KeepAlive(const char* address, const char* username, const char* password,
+            int ttl, int64_t lease_id = 0, int const auth_token_ttl = 300);
 
   KeepAlive(Client const& client,
             std::function<void(std::exception_ptr)> const& handler, int ttl,
@@ -36,17 +35,16 @@ class KeepAlive {
   KeepAlive(SyncClient const& client,
             std::function<void(std::exception_ptr)> const& handler, int ttl,
             int64_t lease_id = 0);
-  KeepAlive(std::string const& address,
+  KeepAlive(const char* address,
             std::function<void(std::exception_ptr)> const& handler, int ttl,
             int64_t lease_id = 0);
-  KeepAlive(std::string const& address, std::string const& username,
-            std::string const& password,
+  KeepAlive(const char* address, const char* username, const char* password,
             std::function<void(std::exception_ptr)> const& handler, int ttl,
             int64_t lease_id = 0, int const auth_token_ttl = 300);
-  KeepAlive(std::string const& address, std::string const& ca,
-            std::string const& cert, std::string const& privkey,
+  KeepAlive(const char* address, const char* ca, const char* cert,
+            const char* privkey,
             std::function<void(std::exception_ptr)> const& handler, int ttl,
-            int64_t lease_id = 0, std::string const& target_name_override = "");
+            int64_t lease_id = 0, const char* target_name_override = "");
 
   KeepAlive(KeepAlive const&) = delete;
   KeepAlive(KeepAlive&&) = delete;

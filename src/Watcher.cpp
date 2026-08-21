@@ -22,18 +22,18 @@ void etcd::Watcher::EtcdServerStubsDeleter::operator()(
   }
 }
 
-etcd::Watcher::Watcher(SyncClient const& client, std::string const& key,
+etcd::Watcher::Watcher(SyncClient const& client, const char* key,
                        std::function<void(Response)> callback,
                        std::function<void(bool)> wait_callback, bool recursive)
     : Watcher(client, key, -1, callback, wait_callback, recursive) {}
 
-etcd::Watcher::Watcher(SyncClient const& client, std::string const& key,
-                       std::string const& range_end,
+etcd::Watcher::Watcher(SyncClient const& client, const char* key,
+                       const char* range_end,
                        std::function<void(Response)> callback,
                        std::function<void(bool)> wait_callback)
     : Watcher(client, key, range_end, -1, callback, wait_callback) {}
 
-etcd::Watcher::Watcher(SyncClient const& client, std::string const& key,
+etcd::Watcher::Watcher(SyncClient const& client, const char* key,
                        int64_t fromIndex,
                        std::function<void(Response)> callback,
                        std::function<void(bool)> wait_callback, bool recursive)
@@ -43,8 +43,8 @@ etcd::Watcher::Watcher(SyncClient const& client, std::string const& key,
   doWatch(key, "", client.current_auth_token(), callback);
 }
 
-etcd::Watcher::Watcher(SyncClient const& client, std::string const& key,
-                       std::string const& range_end, int64_t fromIndex,
+etcd::Watcher::Watcher(SyncClient const& client, const char* key,
+                       const char* range_end, int64_t fromIndex,
                        std::function<void(Response)> callback,
                        std::function<void(bool)> wait_callback)
     : wait_callback(wait_callback), fromIndex(fromIndex), recursive(false) {
@@ -53,168 +53,160 @@ etcd::Watcher::Watcher(SyncClient const& client, std::string const& key,
   doWatch(key, range_end, client.current_auth_token(), callback);
 }
 
-etcd::Watcher::Watcher(std::string const& address, std::string const& key,
+etcd::Watcher::Watcher(const char* address, const char* key,
                        std::function<void(Response)> callback,
                        std::function<void(bool)> wait_callback, bool recursive)
     : Watcher(address, key, -1, callback, wait_callback, recursive) {}
 
-etcd::Watcher::Watcher(std::string const& address, std::string const& key,
-                       std::string const& range_end,
+etcd::Watcher::Watcher(const char* address, const char* key,
+                       const char* range_end,
                        std::function<void(Response)> callback,
                        std::function<void(bool)> wait_callback)
     : Watcher(address, key, range_end, -1, callback, wait_callback) {}
 
-etcd::Watcher::Watcher(std::string const& address, std::string const& key,
-                       int64_t fromIndex,
+etcd::Watcher::Watcher(const char* address, const char* key, int64_t fromIndex,
                        std::function<void(Response)> callback,
                        std::function<void(bool)> wait_callback, bool recursive)
     : Watcher(SyncClient(address), key, fromIndex, callback, wait_callback,
               recursive) {}
 
-etcd::Watcher::Watcher(std::string const& address, std::string const& key,
-                       std::string const& range_end, int64_t fromIndex,
+etcd::Watcher::Watcher(const char* address, const char* key,
+                       const char* range_end, int64_t fromIndex,
                        std::function<void(Response)> callback,
                        std::function<void(bool)> wait_callback)
     : Watcher(SyncClient(address), key, range_end, fromIndex, callback,
               wait_callback) {}
 
-etcd::Watcher::Watcher(std::string const& address, std::string const& username,
-                       std::string const& password, std::string const& key,
+etcd::Watcher::Watcher(const char* address, const char* username,
+                       const char* password, const char* key,
                        std::function<void(Response)> callback,
                        std::function<void(bool)> wait_callback, bool recursive,
                        int const auth_token_ttl)
     : Watcher(address, username, password, key, -1, callback, wait_callback,
               recursive, auth_token_ttl) {}
 
-etcd::Watcher::Watcher(std::string const& address, std::string const& username,
-                       std::string const& password, std::string const& key,
-                       std::string const& range_end,
+etcd::Watcher::Watcher(const char* address, const char* username,
+                       const char* password, const char* key,
+                       const char* range_end,
                        std::function<void(Response)> callback,
                        std::function<void(bool)> wait_callback,
                        int const auth_token_ttl)
     : Watcher(address, username, password, key, range_end, -1, callback,
               wait_callback, auth_token_ttl) {}
 
-etcd::Watcher::Watcher(std::string const& address, std::string const& username,
-                       std::string const& password, std::string const& key,
-                       int64_t fromIndex,
+etcd::Watcher::Watcher(const char* address, const char* username,
+                       const char* password, const char* key, int64_t fromIndex,
                        std::function<void(Response)> callback,
                        std::function<void(bool)> wait_callback, bool recursive,
                        int const auth_token_ttl)
     : Watcher(SyncClient(address, username, password, auth_token_ttl), key,
               fromIndex, callback, wait_callback, recursive) {}
 
-etcd::Watcher::Watcher(std::string const& address, std::string const& username,
-                       std::string const& password, std::string const& key,
-                       std::string const& range_end, int64_t fromIndex,
+etcd::Watcher::Watcher(const char* address, const char* username,
+                       const char* password, const char* key,
+                       const char* range_end, int64_t fromIndex,
                        std::function<void(Response)> callback,
                        std::function<void(bool)> wait_callback,
                        int const auth_token_ttl)
     : Watcher(SyncClient(address, username, password, auth_token_ttl), key,
               range_end, fromIndex, callback, wait_callback) {}
 
-etcd::Watcher::Watcher(std::string const& address, std::string const& ca,
-                       std::string const& cert, std::string const& privkey,
-                       std::string const& key, int64_t fromIndex,
+etcd::Watcher::Watcher(const char* address, const char* ca, const char* cert,
+                       const char* privkey, const char* key, int64_t fromIndex,
                        std::function<void(Response)> callback,
                        std::function<void(bool)> wait_callback, bool recursive,
-                       std::string const& target_name_override)
+                       const char* target_name_override)
     : Watcher(SyncClient(address, ca, cert, privkey, target_name_override), key,
               fromIndex, callback, wait_callback, recursive) {}
 
-etcd::Watcher::Watcher(std::string const& address, std::string const& ca,
-                       std::string const& cert, std::string const& privkey,
-                       std::string const& key, std::string const& range_end,
-                       int64_t fromIndex,
+etcd::Watcher::Watcher(const char* address, const char* ca, const char* cert,
+                       const char* privkey, const char* key,
+                       const char* range_end, int64_t fromIndex,
                        std::function<void(Response)> callback,
                        std::function<void(bool)> wait_callback,
-                       std::string const& target_name_override)
+                       const char* target_name_override)
     : Watcher(SyncClient(address, ca, cert, privkey, target_name_override), key,
               range_end, fromIndex, callback, wait_callback) {}
 
-etcd::Watcher::Watcher(SyncClient const& client, std::string const& key,
+etcd::Watcher::Watcher(SyncClient const& client, const char* key,
                        std::function<void(Response)> callback, bool recursive)
     : Watcher(client, key, callback, nullptr, recursive) {}
 
-etcd::Watcher::Watcher(SyncClient const& client, std::string const& key,
-                       std::string const& range_end,
+etcd::Watcher::Watcher(SyncClient const& client, const char* key,
+                       const char* range_end,
                        std::function<void(Response)> callback)
     : Watcher(client, key, range_end, callback, nullptr) {}
 
-etcd::Watcher::Watcher(SyncClient const& client, std::string const& key,
+etcd::Watcher::Watcher(SyncClient const& client, const char* key,
                        int64_t fromIndex,
                        std::function<void(Response)> callback, bool recursive)
     : Watcher(client, key, fromIndex, callback, nullptr, recursive) {}
 
-etcd::Watcher::Watcher(SyncClient const& client, std::string const& key,
-                       std::string const& range_end, int64_t fromIndex,
+etcd::Watcher::Watcher(SyncClient const& client, const char* key,
+                       const char* range_end, int64_t fromIndex,
                        std::function<void(Response)> callback)
     : Watcher(client, key, range_end, fromIndex, callback, nullptr) {}
 
-etcd::Watcher::Watcher(std::string const& address, std::string const& key,
+etcd::Watcher::Watcher(const char* address, const char* key,
                        std::function<void(Response)> callback, bool recursive)
     : Watcher(address, key, callback, nullptr, recursive) {}
 
-etcd::Watcher::Watcher(std::string const& address, std::string const& key,
-                       std::string const& range_end,
+etcd::Watcher::Watcher(const char* address, const char* key,
+                       const char* range_end,
                        std::function<void(Response)> callback)
     : Watcher(address, key, range_end, callback, nullptr) {}
 
-etcd::Watcher::Watcher(std::string const& address, std::string const& key,
-                       int64_t fromIndex,
+etcd::Watcher::Watcher(const char* address, const char* key, int64_t fromIndex,
                        std::function<void(Response)> callback, bool recursive)
     : Watcher(address, key, fromIndex, callback, nullptr, recursive) {}
 
-etcd::Watcher::Watcher(std::string const& address, std::string const& key,
-                       std::string const& range_end, int64_t fromIndex,
+etcd::Watcher::Watcher(const char* address, const char* key,
+                       const char* range_end, int64_t fromIndex,
                        std::function<void(Response)> callback)
     : Watcher(address, key, range_end, fromIndex, callback, nullptr) {}
 
-etcd::Watcher::Watcher(std::string const& address, std::string const& username,
-                       std::string const& password, std::string const& key,
+etcd::Watcher::Watcher(const char* address, const char* username,
+                       const char* password, const char* key,
                        std::function<void(Response)> callback, bool recursive,
                        int const auth_token_ttl)
     : Watcher(address, username, password, key, callback, nullptr, recursive,
               auth_token_ttl) {}
 
-etcd::Watcher::Watcher(std::string const& address, std::string const& username,
-                       std::string const& password, std::string const& key,
-                       std::string const& range_end,
+etcd::Watcher::Watcher(const char* address, const char* username,
+                       const char* password, const char* key,
+                       const char* range_end,
                        std::function<void(Response)> callback,
                        int const auth_token_ttl)
     : Watcher(address, username, password, key, range_end, callback, nullptr,
               auth_token_ttl) {}
 
-etcd::Watcher::Watcher(std::string const& address, std::string const& username,
-                       std::string const& password, std::string const& key,
-                       int64_t fromIndex,
+etcd::Watcher::Watcher(const char* address, const char* username,
+                       const char* password, const char* key, int64_t fromIndex,
                        std::function<void(Response)> callback, bool recursive,
                        int const auth_token_ttl)
     : Watcher(address, username, password, key, fromIndex, callback, nullptr,
               recursive, auth_token_ttl) {}
 
-etcd::Watcher::Watcher(std::string const& address, std::string const& username,
-                       std::string const& password, std::string const& key,
-                       std::string const& range_end, int64_t fromIndex,
+etcd::Watcher::Watcher(const char* address, const char* username,
+                       const char* password, const char* key,
+                       const char* range_end, int64_t fromIndex,
                        std::function<void(Response)> callback,
                        int const auth_token_ttl)
     : Watcher(address, username, password, key, range_end, fromIndex, callback,
               nullptr, auth_token_ttl) {}
 
-etcd::Watcher::Watcher(std::string const& address, std::string const& ca,
-                       std::string const& cert, std::string const& privkey,
-                       std::string const& key, int64_t fromIndex,
+etcd::Watcher::Watcher(const char* address, const char* ca, const char* cert,
+                       const char* privkey, const char* key, int64_t fromIndex,
                        std::function<void(Response)> callback, bool recursive,
-                       std::string const& target_name_override)
+                       const char* target_name_override)
     : Watcher(address, ca, cert, privkey, key, fromIndex, callback, nullptr,
               recursive, target_name_override) {}
 
-etcd::Watcher::Watcher(std::string const& address, std::string const& ca,
-                       std::string const& cert, std::string const& privkey,
-                       std::string const& key, std::string const& range_end,
-                       int64_t fromIndex,
+etcd::Watcher::Watcher(const char* address, const char* ca, const char* cert,
+                       const char* privkey, const char* key,
+                       const char* range_end, int64_t fromIndex,
                        std::function<void(Response)> callback,
-                       std::string const& target_name_override)
+                       const char* target_name_override)
     : Watcher(address, ca, cert, privkey, key, range_end, fromIndex, callback,
               nullptr, target_name_override) {}
 

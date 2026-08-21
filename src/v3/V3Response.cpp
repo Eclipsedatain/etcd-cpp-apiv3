@@ -4,21 +4,21 @@
 
 void etcdv3::V3Response::set_error_code(int code) { error_code = code; }
 
-void etcdv3::V3Response::set_error_message(std::string msg) {
+void etcdv3::V3Response::set_error_message(const char* msg) {
   error_message = msg;
 }
 
 int64_t etcdv3::V3Response::get_index() const { return index; }
 
-std::string const& etcdv3::V3Response::get_action() const { return action; }
+const char* etcdv3::V3Response::get_action() const { return action.c_str(); }
 
 int etcdv3::V3Response::get_error_code() const { return error_code; }
 
-std::string const& etcdv3::V3Response::get_error_message() const {
-  return error_message;
+const char* etcdv3::V3Response::get_error_message() const {
+  return error_message.c_str();
 }
 
-void etcdv3::V3Response::set_action(std::string action) {
+void etcdv3::V3Response::set_action(const char* action) {
   this->action = action;
 }
 
@@ -53,19 +53,15 @@ void etcdv3::V3Response::set_watch_id(const int64_t watch_id) {
   this->watch_id = watch_id;
 }
 
-void etcdv3::V3Response::set_lock_key(std::string const& key) {
-  this->lock_key = key;
+void etcdv3::V3Response::set_lock_key(const char* key) { this->lock_key = key; }
+
+const char* etcdv3::V3Response::get_lock_key() const {
+  return this->lock_key.c_str();
 }
 
-std::string const& etcdv3::V3Response::get_lock_key() const {
-  return this->lock_key;
-}
+void etcdv3::V3Response::set_name(const char* name) { this->name = name; }
 
-void etcdv3::V3Response::set_name(std::string const& name) {
-  this->name = name;
-}
-
-std::string const& etcdv3::V3Response::get_name() const { return this->name; }
+const char* etcdv3::V3Response::get_name() const { return this->name.c_str(); }
 
 std::vector<mvccpb::Event> const& etcdv3::V3Response::get_events() const {
   return this->events;

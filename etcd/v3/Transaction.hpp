@@ -2,7 +2,6 @@
 #define V3_SRC_TRANSACTION_HPP_
 
 #include <memory>
-#include <string>
 
 namespace etcdserverpb {
 class TxnRequest;
@@ -34,59 +33,50 @@ class Transaction {
     int64_t version;
     int64_t create_revision;
     int64_t mod_revision;
-    std::string value;
+    const char* value;
     int64_t lease;
   };
 
-  void add_compare(std::string const& key, CompareTarget const& target,
+  void add_compare(const char* key, CompareTarget const& target,
                    CompareResult const& result, Value const& target_value,
-                   std::string const& range_end = "");
+                   const char* range_end = "");
 
-  void add_compare_version(std::string const& key, int64_t const& version,
-                           std::string const& range_end = "");
-  void add_compare_version(std::string const& key, CompareResult const& result,
-                           int64_t const& version,
-                           std::string const& range_end = "");
-  void add_compare_create(std::string const& key,
+  void add_compare_version(const char* key, int64_t const& version,
+                           const char* range_end = "");
+  void add_compare_version(const char* key, CompareResult const& result,
+                           int64_t const& version, const char* range_end = "");
+  void add_compare_create(const char* key, int64_t const& create_revision,
+                          const char* range_end = "");
+  void add_compare_create(const char* key, CompareResult const& result,
                           int64_t const& create_revision,
-                          std::string const& range_end = "");
-  void add_compare_create(std::string const& key, CompareResult const& result,
-                          int64_t const& create_revision,
-                          std::string const& range_end = "");
-  void add_compare_mod(std::string const& key, int64_t const& mod_revision,
-                       std::string const& range_end = "");
-  void add_compare_mod(std::string const& key, CompareResult const& result,
-                       int64_t const& mod_revision,
-                       std::string const& range_end = "");
-  void add_compare_value(std::string const& key, std::string const& value,
-                         std::string const& range_end = "");
-  void add_compare_value(std::string const& key, CompareResult const& result,
-                         std::string const& value,
-                         std::string const& range_end = "");
-  void add_compare_lease(std::string const& key, int64_t const& lease,
-                         std::string const& range_end = "");
-  void add_compare_lease(std::string const& key, CompareResult const& result,
-                         int64_t const& lease,
-                         std::string const& range_end = "");
+                          const char* range_end = "");
+  void add_compare_mod(const char* key, int64_t const& mod_revision,
+                       const char* range_end = "");
+  void add_compare_mod(const char* key, CompareResult const& result,
+                       int64_t const& mod_revision, const char* range_end = "");
+  void add_compare_value(const char* key, const char* value,
+                         const char* range_end = "");
+  void add_compare_value(const char* key, CompareResult const& result,
+                         const char* value, const char* range_end = "");
+  void add_compare_lease(const char* key, int64_t const& lease,
+                         const char* range_end = "");
+  void add_compare_lease(const char* key, CompareResult const& result,
+                         int64_t const& lease, const char* range_end = "");
 
-  void add_success_range(std::string const& key,
-                         std::string const& range_end = "",
+  void add_success_range(const char* key, const char* range_end = "",
                          bool const recursive = false, const int64_t limit = 0);
-  void add_success_put(std::string const& key, std::string const& value,
+  void add_success_put(const char* key, const char* value,
                        int64_t const leaseid = 0, const bool prev_kv = false);
-  void add_success_delete(std::string const& key,
-                          std::string const& range_end = "",
+  void add_success_delete(const char* key, const char* range_end = "",
                           bool const recursive = false,
                           const bool prev_kv = false);
   void add_success_txn(const std::shared_ptr<Transaction> txn);
 
-  void add_failure_range(std::string const& key,
-                         std::string const& range_end = "",
+  void add_failure_range(const char* key, const char* range_end = "",
                          bool const recursive = false, const int64_t limit = 0);
-  void add_failure_put(std::string const& key, std::string const& value,
+  void add_failure_put(const char* key, const char* value,
                        int64_t const leaseid = 0, const bool prev_kv = false);
-  void add_failure_delete(std::string const& key,
-                          std::string const& range_end = "",
+  void add_failure_delete(const char* key, const char* range_end = "",
                           bool const recursive = false,
                           const bool prev_kv = false);
   void add_failure_txn(const std::shared_ptr<Transaction> txn);
@@ -95,124 +85,104 @@ class Transaction {
    * @brief Compare, and create if succeed. If failed, the response will
    *        contains the previous value in "values()" field.
    */
-  void setup_compare_and_create(std::string const& key,
-                                std::string const& prev_value,
-                                std::string const& create_key,
-                                std::string const& value,
+  void setup_compare_and_create(const char* key, const char* prev_value,
+                                const char* create_key, const char* value,
                                 int64_t const leaseid = 0);
 
   /**
    * @brief Compare, or create if failed. If failed, the response will contains
    *        the previous value in "values()" field.
    */
-  void setup_compare_or_create(std::string const& key,
-                               std::string const& prev_value,
-                               std::string const& create_key,
-                               std::string const& value,
+  void setup_compare_or_create(const char* key, const char* prev_value,
+                               const char* create_key, const char* value,
                                int64_t const leaseid = 0);
 
   /**
    * @brief Compare, and swap if succeed. If failed, the response will contains
    *        the previous value in "values()" field.
    */
-  void setup_compare_and_swap(std::string const& key,
-                              std::string const& prev_value,
-                              std::string const& value,
-                              int64_t const leaseid = 0);
+  void setup_compare_and_swap(const char* key, const char* prev_value,
+                              const char* value, int64_t const leaseid = 0);
 
   /**
    * @brief Compare, and swap if failed. If failed, the response will contains
    *        the previous value in "values()" field.
    */
-  void setup_compare_or_swap(std::string const& key,
-                             std::string const& prev_value,
-                             std::string const& value,
-                             int64_t const leaseid = 0);
+  void setup_compare_or_swap(const char* key, const char* prev_value,
+                             const char* value, int64_t const leaseid = 0);
 
   /**
    * @brief Compare, and delete if succeed. If failed, the response will
    *        contains the previous value in "values()" field.
    */
-  void setup_compare_and_delete(std::string const& key,
-                                std::string const& prev_value,
-                                std::string const& delete_key,
-                                std::string const& range_end = "",
+  void setup_compare_and_delete(const char* key, const char* prev_value,
+                                const char* delete_key,
+                                const char* range_end = "",
                                 const bool recursive = false);
 
   /**
    * @brief Compare, or delete if failed. If failed, the response will contains
    * the previous value in "values()" field.
    */
-  void setup_compare_or_delete(std::string const& key,
-                               std::string const& prev_value,
-                               std::string const& delete_key,
-                               std::string const& range_end = "",
+  void setup_compare_or_delete(const char* key, const char* prev_value,
+                               const char* delete_key,
+                               const char* range_end = "",
                                const bool recursive = false);
 
   /**
    * @brief Compare, and create if succeed. If failed, the response will
    *        contains the previous value in "values()" field.
    */
-  void setup_compare_and_create(std::string const& key,
-                                const int64_t prev_revision,
-                                std::string const& create_key,
-                                std::string const& value,
+  void setup_compare_and_create(const char* key, const int64_t prev_revision,
+                                const char* create_key, const char* value,
                                 int64_t const leaseid = 0);
 
   /**
    * @brief Compare, or create if failed. If failed, the response will contains
    *        the previous value in "values()" field.
    */
-  void setup_compare_or_create(std::string const& key,
-                               const int64_t prev_revision,
-                               std::string const& create_key,
-                               std::string const& value,
+  void setup_compare_or_create(const char* key, const int64_t prev_revision,
+                               const char* create_key, const char* value,
                                int64_t const leaseid = 0);
 
   /**
    * @brief Compare, and swap if succeed. If failed, the response will contains
    *        the previous value in "values()" field.
    */
-  void setup_compare_and_swap(std::string const& key,
-                              const int64_t prev_revision,
-                              std::string const& value,
-                              int64_t const leaseid = 0);
+  void setup_compare_and_swap(const char* key, const int64_t prev_revision,
+                              const char* value, int64_t const leaseid = 0);
 
   /**
    * @brief Compare, and swap if failed. If failed, the response will contains
    *        the previous value in "values()" field.
    */
-  void setup_compare_or_swap(std::string const& key,
-                             const int64_t prev_revision,
-                             std::string const& value,
-                             int64_t const leaseid = 0);
+  void setup_compare_or_swap(const char* key, const int64_t prev_revision,
+                             const char* value, int64_t const leaseid = 0);
 
   /**
    * @brief Compare, and delete if succeed. If failed, the response will
    *        contains the previous value in "values()" field.
    */
-  void setup_compare_and_delete(std::string const& key,
-                                const int64_t prev_revision,
-                                std::string const& delete_key,
-                                std::string const& range_end = "",
+  void setup_compare_and_delete(const char* key, const int64_t prev_revision,
+                                const char* delete_key,
+                                const char* range_end = "",
                                 const bool recursive = false);
 
   /**
    * @brief Compare, or delete if failed. If failed, the response will contains
    * the previous value in "values()" field.
    */
-  void setup_compare_or_delete(std::string const& key,
-                               const int64_t prev_revision,
-                               std::string const& delete_key,
-                               std::string const& range_end = "",
+  void setup_compare_or_delete(const char* key, const int64_t prev_revision,
+                               const char* delete_key,
+                               const char* range_end = "",
                                const bool recursive = false);
 
   // Keep for backwards compatibility.
 
   // update without `get` and no `prev_kv` returned
-  void setup_put(std::string const& key, std::string const& value);
-  void setup_delete(std::string const& key);
-  void setup_delete(std::string const& key, std::string const& range_end,
+  void setup_put(const char* key, const char* value);
+  void setup_delete(const char* key);
+  void setup_delete(const char* key, const char* range_end,
                     const bool recursive = false);
 
   std::shared_ptr<etcdserverpb::TxnRequest> txn_request;

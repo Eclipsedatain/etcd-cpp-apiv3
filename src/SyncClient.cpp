@@ -254,7 +254,6 @@ bool authenticate(std::shared_ptr<grpc::Channel> const& channel,
 }
 
 static std::string read_from_file(std::string const& filename) {
-
   FILE* pFile = nullptr;
   char block[1024];
   std::string out;
@@ -271,21 +270,21 @@ static std::string read_from_file(std::string const& filename) {
 
   return out;
 
-/*
-  std::ifstream file(filename.c_str(), std::ios::in);
-  if (file.is_open()) {
-    std::stringstream ss;
-    ss << file.rdbuf();
-    file.close();
-    return ss.str();
-  } else {
-#ifndef NDEBUG
-    std::cerr << "[error] failed to load given file '" << filename << "', "
-              << strerror(errno) << std::endl;
-#endif
-    return std::string{};
-  }
-*/
+  /*
+    std::ifstream file(filename.c_str(), std::ios::in);
+    if (file.is_open()) {
+      std::stringstream ss;
+      ss << file.rdbuf();
+      file.close();
+      return ss.str();
+    } else {
+  #ifndef NDEBUG
+      std::cerr << "[error] failed to load given file '" << filename << "', "
+                << strerror(errno) << std::endl;
+  #endif
+      return std::string{};
+    }
+  */
 }
 
 static grpc::SslCredentialsOptions make_ssl_credentials(
@@ -317,12 +316,12 @@ static std::shared_ptr<grpc::Channel> create_grpc_channel(
         "",
         grpc_lame_client_channel_create(addresses.c_str(), GRPC_STATUS_INTERNAL,
                                         "the target uri is not valid"),
-// #if defined(WITH_GRPC_CREATE_CHANNEL_INTERNAL_UNIQUE_POINTER)
-//         nullptr
-// #else
+        // #if defined(WITH_GRPC_CREATE_CHANNEL_INTERNAL_UNIQUE_POINTER)
+        //         nullptr
+        // #else
         std::vector<std::unique_ptr<
             grpc::experimental::ClientInterceptorFactoryInterface>>()
-// #endif
+        // #endif
     );
   } else {
     return grpc::CreateCustomChannel(addresses, creds, grpc_args);
@@ -408,8 +407,7 @@ void etcd::SyncClient::EtcdServerStubsDeleter::operator()(
   }
 }
 
-etcd::SyncClient::SyncClient(std::string const& address,
-                             std::string const& load_balancer) {
+etcd::SyncClient::SyncClient(const char* address, const char* load_balancer) {
   // create channels
   grpc::ChannelArguments grpc_args;
   grpc_args.SetMaxSendMessageSize(std::numeric_limits<int>::max());
@@ -430,7 +428,7 @@ etcd::SyncClient::SyncClient(std::string const& address,
   stubs->electionServiceStub = Election::NewStub(this->channel);
 }
 
-etcd::SyncClient::SyncClient(std::string const& address,
+etcd::SyncClient::SyncClient(const char* address,
                              grpc::ChannelArguments const& arguments) {
   // create channels
   grpc::ChannelArguments grpc_args = arguments;
@@ -450,21 +448,19 @@ etcd::SyncClient::SyncClient(std::string const& address,
   stubs->electionServiceStub = Election::NewStub(this->channel);
 }
 
-etcd::SyncClient* etcd::SyncClient::WithUrl(std::string const& etcd_url,
-                                            std::string const& load_balancer) {
+etcd::SyncClient* etcd::SyncClient::WithUrl(const char* etcd_url,
+                                            const char* load_balancer) {
   return new etcd::SyncClient(etcd_url, load_balancer);
 }
 
 etcd::SyncClient* etcd::SyncClient::WithUrl(
-    std::string const& etcd_url, grpc::ChannelArguments const& arguments) {
+    const char* etcd_url, grpc::ChannelArguments const& arguments) {
   return new etcd::SyncClient(etcd_url, arguments);
 }
 
-etcd::SyncClient::SyncClient(std::string const& address,
-                             std::string const& username,
-                             std::string const& password,
-                             int const auth_token_ttl,
-                             std::string const& load_balancer) {
+etcd::SyncClient::SyncClient(const char* address, const char* username,
+                             const char* password, int const auth_token_ttl,
+                             const char* load_balancer) {
   // create channels
   grpc::ChannelArguments grpc_args;
   grpc_args.SetMaxSendMessageSize(std::numeric_limits<int>::max());
@@ -487,10 +483,8 @@ etcd::SyncClient::SyncClient(std::string const& address,
   stubs->electionServiceStub = Election::NewStub(this->channel);
 }
 
-etcd::SyncClient::SyncClient(std::string const& address,
-                             std::string const& username,
-                             std::string const& password,
-                             int const auth_token_ttl,
+etcd::SyncClient::SyncClient(const char* address, const char* username,
+                             const char* password, int const auth_token_ttl,
                              grpc::ChannelArguments const& arguments) {
   // create channels
   grpc::ChannelArguments grpc_args = arguments;
@@ -513,28 +507,26 @@ etcd::SyncClient::SyncClient(std::string const& address,
   stubs->electionServiceStub = Election::NewStub(this->channel);
 }
 
-etcd::SyncClient* etcd::SyncClient::WithUser(std::string const& etcd_url,
-                                             std::string const& username,
-                                             std::string const& password,
+etcd::SyncClient* etcd::SyncClient::WithUser(const char* etcd_url,
+                                             const char* username,
+                                             const char* password,
                                              int const auth_token_ttl,
-                                             std::string const& load_balancer) {
+                                             const char* load_balancer) {
   return new etcd::SyncClient(etcd_url, username, password, auth_token_ttl,
                               load_balancer);
 }
 
 etcd::SyncClient* etcd::SyncClient::WithUser(
-    std::string const& etcd_url, std::string const& username,
-    std::string const& password, int const auth_token_ttl,
-    grpc::ChannelArguments const& arguments) {
+    const char* etcd_url, const char* username, const char* password,
+    int const auth_token_ttl, grpc::ChannelArguments const& arguments) {
   return new etcd::SyncClient(etcd_url, username, password, auth_token_ttl,
                               arguments);
 }
 
-etcd::SyncClient::SyncClient(std::string const& address, std::string const& ca,
-                             std::string const& cert,
-                             std::string const& privkey,
-                             std::string const& target_name_override,
-                             std::string const& load_balancer) {
+etcd::SyncClient::SyncClient(const char* address, const char* ca,
+                             const char* cert, const char* privkey,
+                             const char* target_name_override,
+                             const char* load_balancer) {
   // create channels
   grpc::ChannelArguments grpc_args;
   grpc_args.SetMaxSendMessageSize(std::numeric_limits<int>::max());
@@ -542,7 +534,7 @@ etcd::SyncClient::SyncClient(std::string const& address, std::string const& ca,
   std::shared_ptr<grpc::ChannelCredentials> creds = grpc::SslCredentials(
       etcd::detail::make_ssl_credentials(ca, cert, privkey));
   grpc_args.SetLoadBalancingPolicyName(load_balancer);
-  if (!target_name_override.empty()) {
+  if (target_name_override[0] != '\0') {
     grpc_args.SetString(GRPC_SSL_TARGET_NAME_OVERRIDE_ARG,
                         target_name_override);
   }
@@ -558,10 +550,9 @@ etcd::SyncClient::SyncClient(std::string const& address, std::string const& ca,
   stubs->electionServiceStub = Election::NewStub(this->channel);
 }
 
-etcd::SyncClient::SyncClient(std::string const& address, std::string const& ca,
-                             std::string const& cert,
-                             std::string const& privkey,
-                             std::string const& target_name_override,
+etcd::SyncClient::SyncClient(const char* address, const char* ca,
+                             const char* cert, const char* privkey,
+                             const char* target_name_override,
                              grpc::ChannelArguments const& arguments) {
   // create channels
   grpc::ChannelArguments grpc_args = arguments;
@@ -569,7 +560,7 @@ etcd::SyncClient::SyncClient(std::string const& address, std::string const& ca,
   grpc_args.SetMaxReceiveMessageSize(std::numeric_limits<int>::max());
   std::shared_ptr<grpc::ChannelCredentials> creds = grpc::SslCredentials(
       etcd::detail::make_ssl_credentials(ca, cert, privkey));
-  if (!target_name_override.empty()) {
+  if (target_name_override[0] != '\0') {
     grpc_args.SetString(GRPC_SSL_TARGET_NAME_OVERRIDE_ARG,
                         target_name_override);
   }
@@ -585,31 +576,29 @@ etcd::SyncClient::SyncClient(std::string const& address, std::string const& ca,
   stubs->electionServiceStub = Election::NewStub(this->channel);
 }
 
-etcd::SyncClient* etcd::SyncClient::WithSSL(
-    std::string const& etcd_url, std::string const& ca, std::string const& cert,
-    std::string const& privkey, std::string const& target_name_override,
-    std::string const& load_balancer) {
+etcd::SyncClient* etcd::SyncClient::WithSSL(const char* etcd_url,
+                                            const char* ca, const char* cert,
+                                            const char* privkey,
+                                            const char* target_name_override,
+                                            const char* load_balancer) {
   return new etcd::SyncClient(etcd_url, ca, cert, privkey, target_name_override,
                               load_balancer);
 }
 
 etcd::SyncClient* etcd::SyncClient::WithSSL(
-    std::string const& etcd_url, grpc::ChannelArguments const& arguments,
-    std::string const& ca, std::string const& cert, std::string const& privkey,
-    std::string const& target_name_override) {
+    const char* etcd_url, grpc::ChannelArguments const& arguments,
+    const char* ca, const char* cert, const char* privkey,
+    const char* target_name_override) {
   return new etcd::SyncClient(etcd_url, ca, cert, privkey, target_name_override,
                               arguments);
 }
 
-etcd::SyncClient::SyncClient(std::string const& address,
-                             std::string const& username,
-                             std::string const& password,
-                             int const auth_token_ttl,
-                             std::string const& ca,
-                             std::string const& cert,
-                             std::string const& privkey,
-                             std::string const& target_name_override,
-                             std::string const& load_balancer) {
+etcd::SyncClient::SyncClient(const char* address, const char* username,
+                             const char* password, int const auth_token_ttl,
+                             const char* ca, const char* cert,
+                             const char* privkey,
+                             const char* target_name_override,
+                             const char* load_balancer) {
   // create channels
   grpc::ChannelArguments grpc_args;
   grpc_args.SetMaxSendMessageSize(std::numeric_limits<int>::max());
@@ -617,7 +606,7 @@ etcd::SyncClient::SyncClient(std::string const& address,
   std::shared_ptr<grpc::ChannelCredentials> creds = grpc::SslCredentials(
       etcd::detail::make_ssl_credentials(ca, cert, privkey));
   grpc_args.SetLoadBalancingPolicyName(load_balancer);
-  if (!target_name_override.empty()) {
+  if (target_name_override[0] != '\0') {
     grpc_args.SetString(GRPC_SSL_TARGET_NAME_OVERRIDE_ARG,
                         target_name_override);
   }
@@ -636,14 +625,11 @@ etcd::SyncClient::SyncClient(std::string const& address,
   stubs->electionServiceStub = Election::NewStub(this->channel);
 }
 
-etcd::SyncClient::SyncClient(std::string const& address,
-                             std::string const& username,
-                             std::string const& password,
-                             int const auth_token_ttl,
-                             std::string const& ca,
-                             std::string const& cert,
-                             std::string const& privkey,
-                             std::string const& target_name_override,
+etcd::SyncClient::SyncClient(const char* address, const char* username,
+                             const char* password, int const auth_token_ttl,
+                             const char* ca, const char* cert,
+                             const char* privkey,
+                             const char* target_name_override,
                              grpc::ChannelArguments const& arguments) {
   // create channels
   grpc::ChannelArguments grpc_args = arguments;
@@ -651,7 +637,7 @@ etcd::SyncClient::SyncClient(std::string const& address,
   grpc_args.SetMaxReceiveMessageSize(std::numeric_limits<int>::max());
   std::shared_ptr<grpc::ChannelCredentials> creds = grpc::SslCredentials(
       etcd::detail::make_ssl_credentials(ca, cert, privkey));
-  if (!target_name_override.empty()) {
+  if (target_name_override[0] != '\0') {
     grpc_args.SetString(GRPC_SSL_TARGET_NAME_OVERRIDE_ARG,
                         target_name_override);
   }
@@ -671,21 +657,19 @@ etcd::SyncClient::SyncClient(std::string const& address,
 }
 
 etcd::SyncClient* etcd::SyncClient::WithSSLUser(
-    std::string const& etcd_url, std::string const& username,
-    std::string const& password, int const auth_token_ttl,
-    std::string const& ca, std::string const& cert,
-    std::string const& privkey, std::string const& target_name_override,
-    std::string const& load_balancer) {
+    const char* etcd_url, const char* username, const char* password,
+    int const auth_token_ttl, const char* ca, const char* cert,
+    const char* privkey, const char* target_name_override,
+    const char* load_balancer) {
   return new etcd::SyncClient(etcd_url, ca, cert, privkey, target_name_override,
                               load_balancer);
 }
 
 etcd::SyncClient* etcd::SyncClient::WithSSLUser(
-    std::string const& etcd_url, std::string const& username,
-    std::string const& password, int const auth_token_ttl,
-    grpc::ChannelArguments const& arguments,
-    std::string const& ca, std::string const& cert, std::string const& privkey,
-    std::string const& target_name_override) {
+    const char* etcd_url, const char* username, const char* password,
+    int const auth_token_ttl, grpc::ChannelArguments const& arguments,
+    const char* ca, const char* cert, const char* privkey,
+    const char* target_name_override) {
   return new etcd::SyncClient(etcd_url, ca, cert, privkey, target_name_override,
                               arguments);
 }
@@ -695,9 +679,7 @@ etcd::SyncClient::~SyncClient() {
   channel.reset();
 }
 
-void etcd::SyncClient::Free(SyncClient* client) {
-   delete client;
-}
+void etcd::SyncClient::Free(SyncClient* client) { delete client; }
 
 etcd::Response etcd::SyncClient::head() {
   return Response::create(this->head_internal());
@@ -711,12 +693,11 @@ std::shared_ptr<etcdv3::AsyncHeadAction> etcd::SyncClient::head_internal() {
   return std::make_shared<etcdv3::AsyncHeadAction>(std::move(params));
 }
 
-etcd::Response etcd::SyncClient::get(std::string const& key) {
+etcd::Response etcd::SyncClient::get(const char* key) {
   return Response::create(this->get_internal(key));
 }
 
-etcd::Response etcd::SyncClient::get(std::string const& key,
-                                     const int64_t revision) {
+etcd::Response etcd::SyncClient::get(const char* key, const int64_t revision) {
   return Response::create(this->get_internal(key, revision));
 }
 
@@ -732,14 +713,12 @@ std::shared_ptr<etcdv3::AsyncRangeAction> etcd::SyncClient::get_internal(
   return std::make_shared<etcdv3::AsyncRangeAction>(std::move(params));
 }
 
-etcd::Response etcd::SyncClient::set(std::string const& key,
-                                     std::string const& value,
+etcd::Response etcd::SyncClient::set(const char* key, const char* value,
                                      const int64_t leaseid) {
   return Response::create(this->put_internal(key, value, leaseid));
 }
 
-etcd::Response etcd::SyncClient::add(std::string const& key,
-                                     std::string const& value,
+etcd::Response etcd::SyncClient::add(const char* key, const char* value,
                                      const int64_t leaseid) {
   return Response::create(this->add_internal(key, value, leaseid));
 }
@@ -756,13 +735,11 @@ std::shared_ptr<etcdv3::AsyncSetAction> etcd::SyncClient::add_internal(
   return std::make_shared<etcdv3::AsyncSetAction>(std::move(params), true);
 }
 
-etcd::Response etcd::SyncClient::put(std::string const& key,
-                                     std::string const& value) {
+etcd::Response etcd::SyncClient::put(const char* key, const char* value) {
   return Response::create(this->put_internal(key, value));
 }
 
-etcd::Response etcd::SyncClient::put(std::string const& key,
-                                     std::string const& value,
+etcd::Response etcd::SyncClient::put(const char* key, const char* value,
                                      const int64_t leaseId) {
   return Response::create(this->put_internal(key, value, leaseId));
 }
@@ -779,8 +756,7 @@ std::shared_ptr<etcdv3::AsyncPutAction> etcd::SyncClient::put_internal(
   return std::make_shared<etcdv3::AsyncPutAction>(std::move(params));
 }
 
-etcd::Response etcd::SyncClient::modify(std::string const& key,
-                                        std::string const& value,
+etcd::Response etcd::SyncClient::modify(const char* key, const char* value,
                                         const int64_t leaseid) {
   return Response::create(this->modify_internal(key, value, leaseid));
 }
@@ -797,16 +773,14 @@ std::shared_ptr<etcdv3::AsyncUpdateAction> etcd::SyncClient::modify_internal(
   return std::make_shared<etcdv3::AsyncUpdateAction>(std::move(params));
 }
 
-etcd::Response etcd::SyncClient::modify_if(std::string const& key,
-                                           std::string const& value,
-                                           std::string const& old_value,
+etcd::Response etcd::SyncClient::modify_if(const char* key, const char* value,
+                                           const char* old_value,
                                            const int64_t leaseid) {
   return Response::create(this->modify_if_internal(
       key, value, 0, old_value, etcdv3::AtomicityType::PREV_VALUE, leaseid));
 }
 
-etcd::Response etcd::SyncClient::modify_if(std::string const& key,
-                                           std::string const& value,
+etcd::Response etcd::SyncClient::modify_if(const char* key, const char* value,
                                            int64_t old_index, int64_t leaseid) {
   return Response::create(this->modify_if_internal(
       key, value, old_index, "", etcdv3::AtomicityType::PREV_INDEX, leaseid));
@@ -830,7 +804,7 @@ etcd::SyncClient::modify_if_internal(
                                                              atomicity_type);
 }
 
-etcd::Response etcd::SyncClient::rm(std::string const& key) {
+etcd::Response etcd::SyncClient::rm(const char* key) {
   return Response::create(this->rm_internal(key));
 }
 
@@ -845,14 +819,12 @@ std::shared_ptr<etcdv3::AsyncDeleteAction> etcd::SyncClient::rm_internal(
   return std::make_shared<etcdv3::AsyncDeleteAction>(std::move(params));
 }
 
-etcd::Response etcd::SyncClient::rm_if(std::string const& key,
-                                       std::string const& old_value) {
+etcd::Response etcd::SyncClient::rm_if(const char* key, const char* old_value) {
   return Response::create(this->rm_if_internal(
       key, 0, old_value, etcdv3::AtomicityType::PREV_VALUE));
 }
 
-etcd::Response etcd::SyncClient::rm_if(std::string const& key,
-                                       int64_t old_index) {
+etcd::Response etcd::SyncClient::rm_if(const char* key, int64_t old_index) {
   return Response::create(this->rm_if_internal(
       key, old_index, "", etcdv3::AtomicityType::PREV_INDEX));
 }
@@ -873,7 +845,7 @@ etcd::SyncClient::rm_if_internal(std::string const& key, int64_t old_index,
       std::move(params), atomicity_type);
 }
 
-etcd::Response etcd::SyncClient::rmdir(std::string const& key, bool recursive) {
+etcd::Response etcd::SyncClient::rmdir(const char* key, bool recursive) {
   return Response::create(this->rmdir_internal(key, recursive));
 }
 
@@ -888,13 +860,7 @@ std::shared_ptr<etcdv3::AsyncDeleteAction> etcd::SyncClient::rmdir_internal(
   return std::make_shared<etcdv3::AsyncDeleteAction>(std::move(params));
 }
 
-etcd::Response etcd::SyncClient::rmdir(std::string const& key,
-                                       const char* range_end) {
-  return rmdir(key, std::string(range_end));
-}
-
-etcd::Response etcd::SyncClient::rmdir(std::string const& key,
-                                       std::string const& range_end) {
+etcd::Response etcd::SyncClient::rmdir(const char* key, const char* range_end) {
   return Response::create(this->rmdir_internal(key, range_end));
 }
 
@@ -910,68 +876,60 @@ std::shared_ptr<etcdv3::AsyncDeleteAction> etcd::SyncClient::rmdir_internal(
   return std::make_shared<etcdv3::AsyncDeleteAction>(std::move(params));
 }
 
-etcd::Response etcd::SyncClient::ls(std::string const& key) {
+etcd::Response etcd::SyncClient::ls(const char* key) {
   return Response::create(this->ls_internal(key, 0 /* default: no limit */));
 }
 
-etcd::Response etcd::SyncClient::ls(std::string const& key,
-                                    size_t const limit) {
+etcd::Response etcd::SyncClient::ls(const char* key, size_t const limit) {
   return Response::create(this->ls_internal(key, limit));
 }
 
-etcd::Response etcd::SyncClient::ls(std::string const& key, size_t const limit,
+etcd::Response etcd::SyncClient::ls(const char* key, size_t const limit,
                                     int64_t revision) {
   return Response::create(this->ls_internal(key, limit, false, revision));
 }
 
-etcd::Response etcd::SyncClient::ls(std::string const& key,
-                                    std::string const& range_end) {
+etcd::Response etcd::SyncClient::ls(const char* key, const char* range_end) {
   return Response::create(
       this->ls_internal(key, range_end, 0 /* default: no limit */));
 }
 
-etcd::Response etcd::SyncClient::ls(std::string const& key,
-                                    std::string const& range_end,
+etcd::Response etcd::SyncClient::ls(const char* key, const char* range_end,
                                     size_t const limit) {
   return Response::create(this->ls_internal(key, range_end, limit));
 }
 
-etcd::Response etcd::SyncClient::ls(std::string const& key,
-                                    std::string const& range_end,
+etcd::Response etcd::SyncClient::ls(const char* key, const char* range_end,
                                     size_t const limit, int64_t revision) {
   return Response::create(
       this->ls_internal(key, range_end, limit, false, revision));
 }
 
-etcd::Response etcd::SyncClient::keys(std::string const& key) {
+etcd::Response etcd::SyncClient::keys(const char* key) {
   return Response::create(
       this->ls_internal(key, 0 /* default: no limit */, true));
 }
 
-etcd::Response etcd::SyncClient::keys(std::string const& key,
-                                      size_t const limit) {
+etcd::Response etcd::SyncClient::keys(const char* key, size_t const limit) {
   return Response::create(this->ls_internal(key, limit, true));
 }
 
-etcd::Response etcd::SyncClient::keys(std::string const& key,
-                                      size_t const limit, int64_t revision) {
+etcd::Response etcd::SyncClient::keys(const char* key, size_t const limit,
+                                      int64_t revision) {
   return Response::create(this->ls_internal(key, limit, true, revision));
 }
 
-etcd::Response etcd::SyncClient::keys(std::string const& key,
-                                      std::string const& range_end) {
+etcd::Response etcd::SyncClient::keys(const char* key, const char* range_end) {
   return Response::create(
       this->ls_internal(key, range_end, 0 /* default: no limit */, true));
 }
 
-etcd::Response etcd::SyncClient::keys(std::string const& key,
-                                      std::string const& range_end,
+etcd::Response etcd::SyncClient::keys(const char* key, const char* range_end,
                                       size_t const limit) {
   return Response::create(this->ls_internal(key, range_end, limit, true));
 }
 
-etcd::Response etcd::SyncClient::keys(std::string const& key,
-                                      std::string const& range_end,
+etcd::Response etcd::SyncClient::keys(const char* key, const char* range_end,
                                       size_t const limit, int64_t revision) {
   return Response::create(
       this->ls_internal(key, range_end, limit, true, revision));
@@ -1008,13 +966,13 @@ std::shared_ptr<etcdv3::AsyncRangeAction> etcd::SyncClient::ls_internal(
   return std::make_shared<etcdv3::AsyncRangeAction>(std::move(params));
 }
 
-etcd::Response etcd::SyncClient::watch(std::string const& key, bool recursive) {
+etcd::Response etcd::SyncClient::watch(const char* key, bool recursive) {
   return Response::create(
       this->watch_internal(key, 0 /* from current location */, recursive));
 }
 
-etcd::Response etcd::SyncClient::watch(std::string const& key,
-                                       int64_t fromIndex, bool recursive) {
+etcd::Response etcd::SyncClient::watch(const char* key, int64_t fromIndex,
+                                       bool recursive) {
   return Response::create(this->watch_internal(key, fromIndex, recursive));
 }
 
@@ -1030,19 +988,12 @@ std::shared_ptr<etcdv3::AsyncWatchAction> etcd::SyncClient::watch_internal(
   return std::make_shared<etcdv3::AsyncWatchAction>(std::move(params));
 }
 
-etcd::Response etcd::SyncClient::watch(std::string const& key,
-                                       const char* range_end) {
-  return watch(key, std::string(range_end));
-}
-
-etcd::Response etcd::SyncClient::watch(std::string const& key,
-                                       std::string const& range_end) {
+etcd::Response etcd::SyncClient::watch(const char* key, const char* range_end) {
   return Response::create(
       this->watch_internal(key, range_end, 0 /* from current location */));
 }
 
-etcd::Response etcd::SyncClient::watch(std::string const& key,
-                                       std::string const& range_end,
+etcd::Response etcd::SyncClient::watch(const char* key, const char* range_end,
                                        int64_t fromIndex) {
   return Response::create(this->watch_internal(key, range_end, fromIndex));
 }
@@ -1143,7 +1094,7 @@ etcd::SyncClient::leases_internal() {
   return std::make_shared<etcdv3::AsyncLeaseLeasesAction>(std::move(params));
 }
 
-etcd::Response etcd::SyncClient::add_member(std::string const& peer_urls,
+etcd::Response etcd::SyncClient::add_member(const char* peer_urls,
                                             bool is_learner) {
   return Response::create(this->add_member_internal(peer_urls, is_learner));
 }
@@ -1197,7 +1148,7 @@ etcd::SyncClient::remove_member_internal(const uint64_t member_id) {
   return std::make_shared<etcdv3::AsyncRemoveMemberAction>(std::move(params));
 }
 
-etcd::Response etcd::SyncClient::lock(std::string const& key) {
+etcd::Response etcd::SyncClient::lock(const char* key) {
   // routines in lock usually will be fast, less than 10 seconds.
   //
   // (base on our experiences in vineyard and GraphScope).
@@ -1205,7 +1156,7 @@ etcd::Response etcd::SyncClient::lock(std::string const& key) {
   return this->lock(key, DEFAULT_LEASE_TTL_FOR_LOCK);
 }
 
-etcd::Response etcd::SyncClient::lock(std::string const& key, int lease_ttl) {
+etcd::Response etcd::SyncClient::lock(const char* key, int lease_ttl) {
   auto keepalive = this->leasekeepalive(lease_ttl);
   return this->lock_internal(key, keepalive);
 }
@@ -1239,7 +1190,7 @@ etcd::Response etcd::SyncClient::lock_internal(
   return lock_resp;
 }
 
-etcd::Response etcd::SyncClient::lock_with_lease(std::string const& key,
+etcd::Response etcd::SyncClient::lock_with_lease(const char* key,
                                                  int64_t lease_id) {
   return Response::create(this->lock_with_lease_internal(key, lease_id));
 }
@@ -1256,7 +1207,7 @@ etcd::SyncClient::lock_with_lease_internal(std::string const& key,
   return std::make_shared<etcdv3::AsyncLockAction>(std::move(params));
 }
 
-etcd::Response etcd::SyncClient::unlock(std::string const& lock_key) {
+etcd::Response etcd::SyncClient::unlock(const char* lock_key) {
   return Response::create(this->unlock_internal(lock_key));
 }
 
@@ -1314,9 +1265,8 @@ std::shared_ptr<etcdv3::AsyncTxnAction> etcd::SyncClient::txn_internal(
   return std::make_shared<etcdv3::AsyncTxnAction>(std::move(params), txn);
 }
 
-etcd::Response etcd::SyncClient::campaign(std::string const& name,
-                                          int64_t lease_id,
-                                          std::string const& value) {
+etcd::Response etcd::SyncClient::campaign(const char* name, int64_t lease_id,
+                                          const char* value) {
   return Response::create(this->campaign_internal(name, lease_id, value));
 }
 
@@ -1333,11 +1283,9 @@ etcd::SyncClient::campaign_internal(std::string const& name, int64_t lease_id,
   return std::make_shared<etcdv3::AsyncCampaignAction>(std::move(params));
 }
 
-etcd::Response etcd::SyncClient::proclaim(std::string const& name,
-                                          int64_t lease_id,
-                                          std::string const& key,
-                                          int64_t revision,
-                                          std::string const& value) {
+etcd::Response etcd::SyncClient::proclaim(const char* name, int64_t lease_id,
+                                          const char* key, int64_t revision,
+                                          const char* value) {
   return Response::create(
       this->proclaim_internal(name, lease_id, key, revision, value));
 }
@@ -1358,7 +1306,7 @@ etcd::SyncClient::proclaim_internal(std::string const& name, int64_t lease_id,
   return std::make_shared<etcdv3::AsyncProclaimAction>(std::move(params));
 }
 
-etcd::Response etcd::SyncClient::leader(std::string const& name) {
+etcd::Response etcd::SyncClient::leader(const char* name) {
   return Response::create(this->leader_internal(name));
 }
 
@@ -1373,7 +1321,7 @@ std::shared_ptr<etcdv3::AsyncLeaderAction> etcd::SyncClient::leader_internal(
 }
 
 std::unique_ptr<etcd::SyncClient::Observer> etcd::SyncClient::observe(
-    std::string const& name) {
+    const char* name) {
   etcdv3::ActionParameters params;
   params.name.assign(name);
   params.auth_token.assign(this->token_authenticator->renew_if_expired());
@@ -1385,10 +1333,8 @@ std::unique_ptr<etcd::SyncClient::Observer> etcd::SyncClient::observe(
   return observer;
 }
 
-etcd::Response etcd::SyncClient::resign(std::string const& name,
-                                        int64_t lease_id,
-                                        std::string const& key,
-                                        int64_t revision) {
+etcd::Response etcd::SyncClient::resign(const char* name, int64_t lease_id,
+                                        const char* key, int64_t revision) {
   return Response::create(this->resign_internal(name, lease_id, key, revision));
 }
 
@@ -1406,8 +1352,8 @@ std::shared_ptr<etcdv3::AsyncResignAction> etcd::SyncClient::resign_internal(
   return std::make_shared<etcdv3::AsyncResignAction>(std::move(params));
 }
 
-const std::string& etcd::SyncClient::current_auth_token() const {
-  return this->token_authenticator->renew_if_expired();
+const char* etcd::SyncClient::current_auth_token() const {
+  return this->token_authenticator->renew_if_expired().c_str();
 }
 
 std::shared_ptr<grpc::Channel> etcd::SyncClient::grpc_channel() const {

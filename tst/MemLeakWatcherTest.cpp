@@ -26,10 +26,12 @@ void watch_once(etcd::Client& client, std::unique_ptr<etcd::Watcher>& watcher,
                 const size_t round) {
   const std::string my_prefix = "/test";
   const std::string my_key = my_prefix + "/foo";
-  watcher.reset(new etcd::Watcher(client, my_prefix, print_response, true));
+  watcher.reset(
+      new etcd::Watcher(client, my_prefix.c_str(), print_response, true));
 
   int k = watcher_called.load();
-  client.set(my_key, "bar-" + std::to_string(round)).wait();
+  auto value = "bar-" + std::to_string(round);
+  client.set(my_key.c_str(), value.c_str()).wait();
   while (true) {
     if (watcher_called.load() > k) {
       break;
@@ -45,7 +47,7 @@ TEST_CASE("watch shouldn't leak memory") {
   watcher_called.store(0);
 
   // issue some changes to see if the watcher works
-  etcd::Client client(etcd_url);
+  etcd::Client client(etcd_url.c_str());
   std::unique_ptr<etcd::Watcher> watcher;
   for (int round = 0;
        round < 10 /* update this value to make it run for longer */; ++round) {

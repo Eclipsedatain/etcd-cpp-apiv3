@@ -40,12 +40,12 @@ void printResponse(etcd::Response const& resp) {
 }
 
 TEST_CASE("create watcher") {
-  etcd::SyncClient etcd(etcd_url);
+  etcd::SyncClient etcd(etcd_url.c_str());
   etcd.rmdir("/test", true);
 
   watcher_called = 0;
   {
-    etcd::Watcher watcher(etcd_url, "/test", printResponse, true);
+    etcd::Watcher watcher(etcd_url.c_str(), "/test", printResponse, true);
     std::this_thread::sleep_for(std::chrono::seconds(5));
     etcd.set("/test/key", "42");
     std::this_thread::sleep_for(std::chrono::seconds(5));
@@ -57,11 +57,12 @@ TEST_CASE("create watcher") {
 }
 
 TEST_CASE("watch with correct prefix") {
-  etcd::SyncClient etcd(etcd_url);
+  etcd::SyncClient etcd(etcd_url.c_str());
   etcd.rmdir("/test", true);
 
   watcher_called = 0;
-  etcd::Watcher watcher(etcd_url, "/test/key_prefix", printResponse, true);
+  etcd::Watcher watcher(etcd_url.c_str(), "/test/key_prefix", printResponse,
+                        true);
 
   {
     etcd.set("/test/key1", "42");
@@ -93,11 +94,11 @@ TEST_CASE("watch with correct prefix") {
 }
 
 TEST_CASE("create watcher with cancel") {
-  etcd::SyncClient etcd(etcd_url);
+  etcd::SyncClient etcd(etcd_url.c_str());
   etcd.rmdir("/test", true);
 
   watcher_called = 0;
-  etcd::Watcher watcher(etcd_url, "/test", printResponse, true);
+  etcd::Watcher watcher(etcd_url.c_str(), "/test", printResponse, true);
   std::this_thread::sleep_for(std::chrono::seconds(5));
   etcd.set("/test/key", "42");
   etcd.set("/test/key", "43");
@@ -115,11 +116,12 @@ TEST_CASE("create watcher with cancel") {
 }
 
 TEST_CASE("create watcher on ranges with cancel") {
-  etcd::SyncClient etcd(etcd_url);
+  etcd::SyncClient etcd(etcd_url.c_str());
   etcd.rmdir("/test", true);
 
   watcher_called = 0;
-  etcd::Watcher watcher(etcd_url, "/test/key1", "/test/key5", printResponse);
+  etcd::Watcher watcher(etcd_url.c_str(), "/test/key1", "/test/key5",
+                        printResponse);
   std::this_thread::sleep_for(std::chrono::seconds(5));
   etcd.set("/test/key1", "42");
   etcd.set("/test/key2", "43");
@@ -138,12 +140,12 @@ TEST_CASE("create watcher on ranges with cancel") {
 
 TEST_CASE("watch should exit normally") {
   // cancel immediately after start watch.
-  etcd::Watcher watcher(etcd_url, "/test", printResponse, true);
+  etcd::Watcher watcher(etcd_url.c_str(), "/test", printResponse, true);
   watcher.Cancel();
 }
 
 TEST_CASE("watch should can be cancelled repeatedly") {
-  etcd::Watcher watcher(etcd_url, "/test", printResponse, true);
+  etcd::Watcher watcher(etcd_url.c_str(), "/test", printResponse, true);
   std::vector<std::thread> threads(10);
   for (size_t i = 0; i < 10; ++i) {
     threads[i] = std::thread([&]() { watcher.Cancel(); });
@@ -155,8 +157,8 @@ TEST_CASE("watch should can be cancelled repeatedly") {
 
 TEST_CASE("watch changes on the same key (#212)") {
   std::string key_watch = "key watch";
-  etcd::SyncClient client(etcd_url);
-  client.put(key_watch, "inittt");
+  etcd::SyncClient client(etcd_url.c_str());
+  client.put(key_watch.c_str(), "inittt");
 
   auto current_index = client.head().index();
   std::cout << "Current index " << current_index << std::endl;
@@ -173,26 +175,26 @@ TEST_CASE("watch changes on the same key (#212)") {
     }
   };
   auto wait_cb = [&](bool) {};
-  etcd::Watcher w(client, key_watch, current_index, std::move(internal_cb),
-                  std::move(wait_cb), false);
+  etcd::Watcher w(client, key_watch.c_str(), current_index,
+                  std::move(internal_cb), std::move(wait_cb), false);
 
   std::this_thread::sleep_for(std::chrono::milliseconds(10));
   for (int i = 0; i < 10; ++i) {
     std::string value = "watch_" + std::to_string(i);
-    client.put(key_watch, value);
+    client.put(key_watch.c_str(), value.c_str());
     std::this_thread::sleep_for(std::chrono::milliseconds(100));
   }
 }
 
 TEST_CASE("create two watcher") {
-  etcd::Watcher w1(etcd_url, "/test", printResponse, true);
-  etcd::Watcher w2(etcd_url, "/test", printResponse, true);
+  etcd::Watcher w1(etcd_url.c_str(), "/test", printResponse, true);
+  etcd::Watcher w2(etcd_url.c_str(), "/test", printResponse, true);
 
   std::this_thread::sleep_for(std::chrono::seconds(5));
 }
 
 TEST_CASE("using two watcher") {
-  etcd::SyncClient etcd(etcd_url);
+  etcd::SyncClient etcd(etcd_url.c_str());
 
   int watched1 = 0;
   int watched2 = 0;
@@ -228,7 +230,7 @@ TEST_CASE("using two watcher") {
 
 // TEST_CASE("request cancellation")
 // {
-//   etcd::Client etcd(etcd_url);
+//   etcd::Client etcd(etcd_url.c_str());
 //   etcd.set("/test/key1", "42").wait();
 
 //   pplx::task<etcd::Response> res = etcd.watch("/test/key1");

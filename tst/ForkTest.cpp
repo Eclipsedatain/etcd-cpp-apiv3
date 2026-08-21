@@ -21,12 +21,12 @@ TEST_CASE("fork: set in child and get from self") {
 
   if (pid == 0) {
     // child
-    etcd::Client etcd(etcd_url);
+    etcd::Client etcd(etcd_url.c_str());
     etcd.set("/test/fork-key1", "fork: abcdefgh").wait();
     std::cout << "child: set finished ..." << std::endl;
   } else {
     // self
-    etcd::Client etcd(etcd_url);
+    etcd::Client etcd(etcd_url.c_str());
     size_t check = 0;
     while (check < 10) {
       auto resp = etcd.get("/test/fork-key1").get();
@@ -35,7 +35,7 @@ TEST_CASE("fork: set in child and get from self") {
         std::this_thread::sleep_for(std::chrono::seconds(1));
         continue;
       } else {
-        CHECK(resp.value().as_string() == "fork: abcdefgh");
+        CHECK(std::string(resp.value().as_string()) == "fork: abcdefgh");
         break;
       }
     }

@@ -19,8 +19,6 @@ class V3Response;
 }  // namespace etcdv3
 
 namespace etcd {
-typedef std::vector<std::string> Keys;
-
 namespace detail {
 // Compute the duration between given start time point and now
 inline const std::chrono::microseconds duration_till_now(
@@ -97,7 +95,7 @@ class Response {
   /**
    * Returns the string representation of the error code
    */
-  std::string const& error_message() const;
+  const char* error_message() const;
 
   /**
    * Returns true if this is a successful response
@@ -117,7 +115,7 @@ class Response {
   /**
    * Returns the action type of the operation that this response belongs to.
    */
-  std::string const& action() const;
+  const char* action() const;
 
   /**
    * Returns the current index value of etcd
@@ -148,14 +146,16 @@ class Response {
   Values const& values() const;
 
   /**
-   * Returns the vector of keys in a directory in response to an 'ls' operation.
+   * Returns the number of keys in a directory in response to an 'ls'
+   *
+   * operation.
    */
-  Keys const& keys() const;
+  std::size_t keys_size() const;
 
   /**
-   * Returns the index-th key in a directory listing. Same as keys()[index]
+   * Returns the index-th key in a directory listing.
    */
-  std::string const& key(int index) const;
+  const char* key(int index) const;
 
   /**
    * Returns the compact_revision if the response is a watch-cancelled revision.
@@ -172,12 +172,12 @@ class Response {
   /**
    * Returns the lock key.
    */
-  std::string const& lock_key() const;
+  const char* lock_key() const;
 
   /**
    * Return the "name" in response.
    */
-  std::string const& name() const;
+  const char* name() const;
 
   /**
    * Returns the watched events.
@@ -217,8 +217,7 @@ class Response {
  protected:
   Response(const etcdv3::V3Response& response,
            std::chrono::microseconds const& duration);
-  Response(int error_code, std::string const& error_message);
-  Response(int error_code, char const* error_message);
+  Response(int error_code, const char* error_message);
 
   int _error_code;
   std::string _error_message;
@@ -227,7 +226,7 @@ class Response {
   Value _value;
   Value _prev_value;
   Values _values;
-  Keys _keys;
+  std::vector<std::string> _keys;
   int64_t _compact_revision = -1;  // for watch
   int64_t _watch_id = -1;          // for watch
   std::string _lock_key;           // for lock

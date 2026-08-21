@@ -38,12 +38,12 @@ class Value {
   /**
    * Returns the key of this value as an "absolute path".
    */
-  std::string const& key() const;
+  const char* key() const;
 
   /**
    * Returns the string representation of the value
    */
-  std::string const& as_string() const;
+  const char* as_string() const;
 
   /**
    * Returns the creation index of this value.

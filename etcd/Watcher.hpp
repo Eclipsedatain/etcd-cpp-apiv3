@@ -14,133 +14,119 @@ class Client;
 
 class Watcher {
  public:
-  Watcher(Client const& client, std::string const& key,
+  Watcher(Client const& client, const char* key,
           std::function<void(Response)> callback, bool recursive = false);
-  Watcher(SyncClient const& client, std::string const& key,
+  Watcher(SyncClient const& client, const char* key,
           std::function<void(Response)> callback, bool recursive = false);
-  Watcher(Client const& client, std::string const& key,
-          std::string const& range_end, std::function<void(Response)> callback);
-  Watcher(SyncClient const& client, std::string const& key,
-          std::string const& range_end, std::function<void(Response)> callback);
-  Watcher(Client const& client, std::string const& key, int64_t fromIndex,
-          std::function<void(Response)> callback, bool recursive = false);
-  Watcher(SyncClient const& client, std::string const& key, int64_t fromIndex,
-          std::function<void(Response)> callback, bool recursive = false);
-  Watcher(Client const& client, std::string const& key,
-          std::string const& range_end, int64_t fromIndex,
+  Watcher(Client const& client, const char* key, const char* range_end,
           std::function<void(Response)> callback);
-  Watcher(SyncClient const& client, std::string const& key,
-          std::string const& range_end, int64_t fromIndex,
+  Watcher(SyncClient const& client, const char* key, const char* range_end,
           std::function<void(Response)> callback);
-  Watcher(std::string const& address, std::string const& key,
+  Watcher(Client const& client, const char* key, int64_t fromIndex,
           std::function<void(Response)> callback, bool recursive = false);
-  Watcher(std::string const& address, std::string const& key,
-          std::string const& range_end, std::function<void(Response)> callback);
-  Watcher(std::string const& address, std::string const& key, int64_t fromIndex,
+  Watcher(SyncClient const& client, const char* key, int64_t fromIndex,
           std::function<void(Response)> callback, bool recursive = false);
-  Watcher(std::string const& address, std::string const& key,
-          std::string const& range_end, int64_t fromIndex,
+  Watcher(Client const& client, const char* key, const char* range_end,
+          int64_t fromIndex, std::function<void(Response)> callback);
+  Watcher(SyncClient const& client, const char* key, const char* range_end,
+          int64_t fromIndex, std::function<void(Response)> callback);
+  Watcher(const char* address, const char* key,
+          std::function<void(Response)> callback, bool recursive = false);
+  Watcher(const char* address, const char* key, const char* range_end,
           std::function<void(Response)> callback);
-  Watcher(std::string const& address, std::string const& username,
-          std::string const& password, std::string const& key,
-          std::function<void(Response)> callback, bool recursive = false,
-          int const auth_token_ttl = 300);
-  Watcher(std::string const& address, std::string const& username,
-          std::string const& password, std::string const& key,
-          std::string const& range_end, std::function<void(Response)> callback,
-          int const auth_token_ttl = 300);
-  Watcher(std::string const& address, std::string const& username,
-          std::string const& password, std::string const& key,
-          int64_t fromIndex, std::function<void(Response)> callback,
+  Watcher(const char* address, const char* key, int64_t fromIndex,
+          std::function<void(Response)> callback, bool recursive = false);
+  Watcher(const char* address, const char* key, const char* range_end,
+          int64_t fromIndex, std::function<void(Response)> callback);
+  Watcher(const char* address, const char* username, const char* password,
+          const char* key, std::function<void(Response)> callback,
           bool recursive = false, int const auth_token_ttl = 300);
-  Watcher(std::string const& address, std::string const& username,
-          std::string const& password, std::string const& key,
-          std::string const& range_end, int64_t fromIndex,
+  Watcher(const char* address, const char* username, const char* password,
+          const char* key, const char* range_end,
           std::function<void(Response)> callback,
           int const auth_token_ttl = 300);
-  Watcher(std::string const& address, std::string const& ca,
-          std::string const& cert, std::string const& privkey,
-          std::string const& key, int64_t fromIndex,
+  Watcher(const char* address, const char* username, const char* password,
+          const char* key, int64_t fromIndex,
           std::function<void(Response)> callback, bool recursive = false,
-          std::string const& target_name_override = "");
-  Watcher(std::string const& address, std::string const& ca,
-          std::string const& cert, std::string const& privkey,
-          std::string const& key, std::string const& range_end,
+          int const auth_token_ttl = 300);
+  Watcher(const char* address, const char* username, const char* password,
+          const char* key, const char* range_end, int64_t fromIndex,
+          std::function<void(Response)> callback,
+          int const auth_token_ttl = 300);
+  Watcher(const char* address, const char* ca, const char* cert,
+          const char* privkey, const char* key, int64_t fromIndex,
+          std::function<void(Response)> callback, bool recursive = false,
+          const char* target_name_override = "");
+  Watcher(const char* address, const char* ca, const char* cert,
+          const char* privkey, const char* key, const char* range_end,
           int64_t fromIndex, std::function<void(Response)> callback,
-          std::string const& target_name_override = "");
+          const char* target_name_override = "");
 
-  Watcher(Client const& client, std::string const& key,
+  Watcher(Client const& client, const char* key,
           std::function<void(Response)> callback,
           std::function<void(bool)> wait_callback, bool recursive = false);
-  Watcher(SyncClient const& client, std::string const& key,
+  Watcher(SyncClient const& client, const char* key,
           std::function<void(Response)> callback,
           std::function<void(bool)> wait_callback, bool recursive = false);
-  Watcher(Client const& client, std::string const& key,
-          std::string const& range_end, std::function<void(Response)> callback,
+  Watcher(Client const& client, const char* key, const char* range_end,
+          std::function<void(Response)> callback,
           std::function<void(bool)> wait_callback);
-  Watcher(SyncClient const& client, std::string const& key,
-          std::string const& range_end, std::function<void(Response)> callback,
+  Watcher(SyncClient const& client, const char* key, const char* range_end,
+          std::function<void(Response)> callback,
           std::function<void(bool)> wait_callback);
-  Watcher(Client const& client, std::string const& key, int64_t fromIndex,
+  Watcher(Client const& client, const char* key, int64_t fromIndex,
           std::function<void(Response)> callback,
           std::function<void(bool)> wait_callback, bool recursive = false);
-  Watcher(SyncClient const& client, std::string const& key, int64_t fromIndex,
+  Watcher(SyncClient const& client, const char* key, int64_t fromIndex,
           std::function<void(Response)> callback,
           std::function<void(bool)> wait_callback, bool recursive = false);
-  Watcher(Client const& client, std::string const& key,
-          std::string const& range_end, int64_t fromIndex,
-          std::function<void(Response)> callback,
-          std::function<void(bool)> wait_callback);
-  Watcher(SyncClient const& client, std::string const& key,
-          std::string const& range_end, int64_t fromIndex,
-          std::function<void(Response)> callback,
-          std::function<void(bool)> wait_callback);
-  Watcher(std::string const& address, std::string const& key,
-          std::function<void(Response)> callback,
-          std::function<void(bool)> wait_callback, bool recursive = false);
-  Watcher(std::string const& address, std::string const& key,
-          std::string const& range_end, std::function<void(Response)> callback,
-          std::function<void(bool)> wait_callback);
-  Watcher(std::string const& address, std::string const& key, int64_t fromIndex,
-          std::function<void(Response)> callback,
-          std::function<void(bool)> wait_callback, bool recursive = false);
-  Watcher(std::string const& address, std::string const& key,
-          std::string const& range_end, int64_t fromIndex,
-          std::function<void(Response)> callback,
-          std::function<void(bool)> wait_callback);
-  Watcher(std::string const& address, std::string const& username,
-          std::string const& password, std::string const& key,
-          std::function<void(Response)> callback,
-          std::function<void(bool)> wait_callback, bool recursive = false,
-          int const auth_token_ttl = 300);
-  Watcher(std::string const& address, std::string const& username,
-          std::string const& password, std::string const& key,
-          std::string const& range_end, std::function<void(Response)> callback,
-          std::function<void(bool)> wait_callback,
-          int const auth_token_ttl = 300);
-  Watcher(std::string const& address, std::string const& username,
-          std::string const& password, std::string const& key,
+  Watcher(Client const& client, const char* key, const char* range_end,
           int64_t fromIndex, std::function<void(Response)> callback,
+          std::function<void(bool)> wait_callback);
+  Watcher(SyncClient const& client, const char* key, const char* range_end,
+          int64_t fromIndex, std::function<void(Response)> callback,
+          std::function<void(bool)> wait_callback);
+  Watcher(const char* address, const char* key,
+          std::function<void(Response)> callback,
+          std::function<void(bool)> wait_callback, bool recursive = false);
+  Watcher(const char* address, const char* key, const char* range_end,
+          std::function<void(Response)> callback,
+          std::function<void(bool)> wait_callback);
+  Watcher(const char* address, const char* key, int64_t fromIndex,
+          std::function<void(Response)> callback,
+          std::function<void(bool)> wait_callback, bool recursive = false);
+  Watcher(const char* address, const char* key, const char* range_end,
+          int64_t fromIndex, std::function<void(Response)> callback,
+          std::function<void(bool)> wait_callback);
+  Watcher(const char* address, const char* username, const char* password,
+          const char* key, std::function<void(Response)> callback,
           std::function<void(bool)> wait_callback, bool recursive = false,
           int const auth_token_ttl = 300);
-  Watcher(std::string const& address, std::string const& username,
-          std::string const& password, std::string const& key,
-          std::string const& range_end, int64_t fromIndex,
+  Watcher(const char* address, const char* username, const char* password,
+          const char* key, const char* range_end,
           std::function<void(Response)> callback,
           std::function<void(bool)> wait_callback,
           int const auth_token_ttl = 300);
-  Watcher(std::string const& address, std::string const& ca,
-          std::string const& cert, std::string const& privkey,
-          std::string const& key, int64_t fromIndex,
+  Watcher(const char* address, const char* username, const char* password,
+          const char* key, int64_t fromIndex,
           std::function<void(Response)> callback,
           std::function<void(bool)> wait_callback, bool recursive = false,
-          std::string const& target_name_override = "");
-  Watcher(std::string const& address, std::string const& ca,
-          std::string const& cert, std::string const& privkey,
-          std::string const& key, std::string const& range_end,
+          int const auth_token_ttl = 300);
+  Watcher(const char* address, const char* username, const char* password,
+          const char* key, const char* range_end, int64_t fromIndex,
+          std::function<void(Response)> callback,
+          std::function<void(bool)> wait_callback,
+          int const auth_token_ttl = 300);
+  Watcher(const char* address, const char* ca, const char* cert,
+          const char* privkey, const char* key, int64_t fromIndex,
+          std::function<void(Response)> callback,
+          std::function<void(bool)> wait_callback, bool recursive = false,
+          const char* target_name_override = "");
+  Watcher(const char* address, const char* ca, const char* cert,
+          const char* privkey, const char* key, const char* range_end,
           int64_t fromIndex, std::function<void(Response)> callback,
           std::function<void(bool)> wait_callback,
-          std::string const& target_name_override = "");
+          const char* target_name_override = "");
 
   Watcher(Watcher const&) = delete;
   Watcher(Watcher&&) = delete;

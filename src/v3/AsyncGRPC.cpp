@@ -110,18 +110,14 @@ void etcdv3::AsyncMemberListResponse::ParseResponse(MemberListResponse& resp) {
   for (auto member : resp.members()) {
     etcdv3::Member m;
     m.set_id(member.id());
-    m.set_name(member.name());
+    m.set_name(member.name().c_str());
 
-    std::vector<std::string> clientUrlsVec, peerUrlsVec;
     for (const auto& clientUrl : member.clienturls()) {
-      clientUrlsVec.push_back(clientUrl);
+      m.add_client_url(clientUrl.c_str());
     }
     for (const auto& peerUrl : member.peerurls()) {
-      peerUrlsVec.push_back(peerUrl);
+      m.add_peer_url(peerUrl.c_str());
     }
-
-    m.set_clientURLs(clientUrlsVec);
-    m.set_peerURLs(peerUrlsVec);
 
     members.push_back(m);
   }
@@ -359,7 +355,7 @@ etcdv3::AsyncCampaignResponse etcdv3::AsyncCampaignAction::ParseResponse() {
 
   if (!status.ok()) {
     campaign_resp.set_error_code(status.error_code());
-    campaign_resp.set_error_message(status.error_message());
+    campaign_resp.set_error_message(status.error_message().c_str());
   } else {
     campaign_resp.ParseResponse(reply);
   }
@@ -371,11 +367,13 @@ etcdv3::AsyncCompareAndDeleteAction::AsyncCompareAndDeleteAction(
     : etcdv3::Action(std::move(params)) {
   etcdv3::Transaction txn;
   if (type == etcdv3::AtomicityType::PREV_VALUE) {
-    txn.setup_compare_and_delete(parameters.key, parameters.old_value,
-                                 parameters.key);
+    txn.setup_compare_and_delete(parameters.key.c_str(),
+                                 parameters.old_value.c_str(),
+                                 parameters.key.c_str());
   } else if (type == etcdv3::AtomicityType::PREV_INDEX) {
-    txn.setup_compare_and_delete(parameters.key, parameters.old_revision,
-                                 parameters.key);
+    txn.setup_compare_and_delete(parameters.key.c_str(),
+                                 parameters.old_revision,
+                                 parameters.key.c_str());
   }
 
   response_reader =
@@ -389,7 +387,7 @@ etcdv3::AsyncTxnResponse etcdv3::AsyncCompareAndDeleteAction::ParseResponse() {
 
   if (!status.ok()) {
     txn_resp.set_error_code(status.error_code());
-    txn_resp.set_error_message(status.error_message());
+    txn_resp.set_error_message(status.error_message().c_str());
   } else {
     txn_resp.ParseResponse(reply);
 
@@ -406,14 +404,15 @@ etcdv3::AsyncCompareAndSwapAction::AsyncCompareAndSwapAction(
     : etcdv3::Action(std::move(params)) {
   etcdv3::Transaction txn;
   if (type == etcdv3::AtomicityType::PREV_VALUE) {
-    txn.setup_compare_and_swap(parameters.key, parameters.old_value,
-                               parameters.value, parameters.lease_id);
+    txn.setup_compare_and_swap(parameters.key.c_str(),
+                               parameters.old_value.c_str(),
+                               parameters.value.c_str(), parameters.lease_id);
   } else if (type == etcdv3::AtomicityType::PREV_INDEX) {
-    txn.setup_compare_and_swap(parameters.key, parameters.old_revision,
-                               parameters.value, parameters.lease_id);
+    txn.setup_compare_and_swap(parameters.key.c_str(), parameters.old_revision,
+                               parameters.value.c_str(), parameters.lease_id);
   }
   // backwards compatibility
-  txn.add_success_range(parameters.key);
+  txn.add_success_range(parameters.key.c_str());
 
   response_reader =
       parameters.kv_stub->AsyncTxn(&context, *txn.txn_request, &cq_);
@@ -426,7 +425,7 @@ etcdv3::AsyncTxnResponse etcdv3::AsyncCompareAndSwapAction::ParseResponse() {
 
   if (!status.ok()) {
     txn_resp.set_error_code(status.error_code());
-    txn_resp.set_error_message(status.error_message());
+    txn_resp.set_error_message(status.error_message().c_str());
   } else {
     txn_resp.ParseResponse(reply);
 
@@ -458,7 +457,7 @@ etcdv3::AsyncDeleteResponse etcdv3::AsyncDeleteAction::ParseResponse() {
 
   if (!status.ok()) {
     del_resp.set_error_code(status.error_code());
-    del_resp.set_error_message(status.error_message());
+    del_resp.set_error_message(status.error_message().c_str());
   } else {
     del_resp.ParseResponse(reply);
   }
@@ -480,7 +479,7 @@ etcdv3::AsyncHeadResponse etcdv3::AsyncHeadAction::ParseResponse() {
 
   if (!status.ok()) {
     head_resp.set_error_code(status.error_code());
-    head_resp.set_error_message(status.error_message());
+    head_resp.set_error_message(status.error_message().c_str());
   } else {
     head_resp.ParseResponse(reply);
   }
@@ -503,7 +502,7 @@ etcdv3::AsyncLeaderResponse etcdv3::AsyncLeaderAction::ParseResponse() {
 
   if (!status.ok()) {
     leader_resp.set_error_code(status.error_code());
-    leader_resp.set_error_message(status.error_message());
+    leader_resp.set_error_message(status.error_message().c_str());
   } else {
     leader_resp.ParseResponse(reply);
   }
@@ -529,7 +528,7 @@ etcdv3::AsyncLeaseGrantResponse etcdv3::AsyncLeaseGrantAction::ParseResponse() {
 
   if (!status.ok()) {
     lease_resp.set_error_code(status.error_code());
-    lease_resp.set_error_message(status.error_message());
+    lease_resp.set_error_message(status.error_message().c_str());
   } else {
     lease_resp.ParseResponse(reply);
   }
@@ -563,7 +562,7 @@ etcdv3::AsyncLeaseKeepAliveAction::ParseResponse() {
 
   if (!status.ok()) {
     lease_resp.set_error_code(status.error_code());
-    lease_resp.set_error_message(status.error_message());
+    lease_resp.set_error_message(status.error_message().c_str());
   } else {
     lease_resp.ParseResponse(reply);
   }
@@ -724,7 +723,7 @@ etcdv3::AsyncMemberAddResponse etcdv3::AsyncAddMemberAction::ParseResponse() {
 
   if (!status.ok()) {
     add_member_resp.set_error_code(status.error_code());
-    add_member_resp.set_error_message(status.error_message());
+    add_member_resp.set_error_message(status.error_message().c_str());
   } else {
     add_member_resp.ParseResponse(reply);
   }
@@ -747,7 +746,7 @@ etcdv3::AsyncMemberListResponse etcdv3::AsyncListMemberAction::ParseResponse() {
 
   if (!status.ok()) {
     list_member_resp.set_error_code(status.error_code());
-    list_member_resp.set_error_message(status.error_message());
+    list_member_resp.set_error_message(status.error_message().c_str());
   } else {
     list_member_resp.ParseResponse(reply);
   }
@@ -772,7 +771,7 @@ etcdv3::AsyncRemoveMemberAction::ParseResponse() {
 
   if (!status.ok()) {
     remove_member_resp.set_error_code(status.error_code());
-    remove_member_resp.set_error_message(status.error_message());
+    remove_member_resp.set_error_message(status.error_message().c_str());
   } else {
     remove_member_resp.ParseResponse(reply);
   }
@@ -796,7 +795,7 @@ etcdv3::AsyncLeaseLeasesAction::ParseResponse() {
 
   if (!status.ok()) {
     lease_resp.set_error_code(status.error_code());
-    lease_resp.set_error_message(status.error_message());
+    lease_resp.set_error_message(status.error_message().c_str());
   } else {
     lease_resp.ParseResponse(reply);
   }
@@ -821,7 +820,7 @@ etcdv3::AsyncLeaseRevokeAction::ParseResponse() {
 
   if (!status.ok()) {
     lease_resp.set_error_code(status.error_code());
-    lease_resp.set_error_message(status.error_message());
+    lease_resp.set_error_message(status.error_message().c_str());
   } else {
     lease_resp.ParseResponse(reply);
   }
@@ -848,7 +847,7 @@ etcdv3::AsyncLeaseTimeToLiveAction::ParseResponse() {
 
   if (!status.ok()) {
     lease_resp.set_error_code(status.error_code());
-    lease_resp.set_error_message(status.error_message());
+    lease_resp.set_error_message(status.error_message().c_str());
   } else {
     lease_resp.ParseResponse(reply);
   }
@@ -872,7 +871,7 @@ etcdv3::AsyncLockResponse etcdv3::AsyncLockAction::ParseResponse() {
 
   if (!status.ok()) {
     lock_resp.set_error_code(status.error_code());
-    lock_resp.set_error_message(status.error_message());
+    lock_resp.set_error_message(status.error_message().c_str());
   } else {
     lock_resp.ParseResponse(reply);
   }
@@ -968,7 +967,7 @@ etcdv3::AsyncObserveResponse etcdv3::AsyncObserveAction::ParseResponse() {
 
   if (!status.ok()) {
     leader_resp.set_error_code(status.error_code());
-    leader_resp.set_error_message(status.error_message());
+    leader_resp.set_error_message(status.error_message().c_str());
   } else {
     leader_resp.ParseResponse(reply);
   }
@@ -999,7 +998,7 @@ etcdv3::AsyncProclaimResponse etcdv3::AsyncProclaimAction::ParseResponse() {
 
   if (!status.ok()) {
     proclaim_resp.set_error_code(status.error_code());
-    proclaim_resp.set_error_message(status.error_message());
+    proclaim_resp.set_error_message(status.error_message().c_str());
   } else {
     proclaim_resp.ParseResponse(reply);
   }
@@ -1024,7 +1023,7 @@ etcdv3::AsyncPutResponse etcdv3::AsyncPutAction::ParseResponse() {
 
   if (!status.ok()) {
     put_resp.set_error_code(status.error_code());
-    put_resp.set_error_message(status.error_message());
+    put_resp.set_error_message(status.error_message().c_str());
   } else {
     put_resp.ParseResponse(reply);
   }
@@ -1059,7 +1058,7 @@ etcdv3::AsyncRangeResponse etcdv3::AsyncRangeAction::ParseResponse() {
 
   if (!status.ok()) {
     range_resp.set_error_code(status.error_code());
-    range_resp.set_error_message(status.error_message());
+    range_resp.set_error_message(status.error_message().c_str());
   } else {
     range_resp.ParseResponse(
         reply, parameters.withPrefix || !parameters.range_end.empty());
@@ -1089,7 +1088,7 @@ etcdv3::AsyncResignResponse etcdv3::AsyncResignAction::ParseResponse() {
 
   if (!status.ok()) {
     resign_resp.set_error_code(status.error_code());
-    resign_resp.set_error_message(status.error_message());
+    resign_resp.set_error_message(status.error_message().c_str());
   } else {
     resign_resp.ParseResponse(reply);
   }
@@ -1101,14 +1100,16 @@ etcdv3::AsyncSetAction::AsyncSetAction(etcdv3::ActionParameters&& params,
     : etcdv3::Action(std::move(params)) {
   etcdv3::Transaction txn;
   isCreate = create;
-  txn.add_compare_mod(parameters.key, 0 /* not exists */);
-  txn.add_success_put(parameters.key, parameters.value, parameters.lease_id);
+  txn.add_compare_mod(parameters.key.c_str(), 0 /* not exists */);
+  txn.add_success_put(parameters.key.c_str(), parameters.value.c_str(),
+                      parameters.lease_id);
   // backwards compatibility
-  txn.add_success_range(parameters.key);
+  txn.add_success_range(parameters.key.c_str());
   if (create) {
-    txn.add_failure_range(parameters.key);
+    txn.add_failure_range(parameters.key.c_str());
   } else {
-    txn.add_failure_put(parameters.key, parameters.value, parameters.lease_id);
+    txn.add_failure_put(parameters.key.c_str(), parameters.value.c_str(),
+                        parameters.lease_id);
   }
   response_reader =
       parameters.kv_stub->AsyncTxn(&context, *txn.txn_request, &cq_);
@@ -1121,7 +1122,7 @@ etcdv3::AsyncTxnResponse etcdv3::AsyncSetAction::ParseResponse() {
 
   if (!status.ok()) {
     txn_resp.set_error_code(status.error_code());
-    txn_resp.set_error_message(status.error_message());
+    txn_resp.set_error_message(status.error_message().c_str());
   } else {
     txn_resp.ParseResponse(reply);
 
@@ -1147,7 +1148,7 @@ etcdv3::AsyncTxnResponse etcdv3::AsyncTxnAction::ParseResponse() {
 
   if (!status.ok()) {
     txn_resp.set_error_code(status.error_code());
-    txn_resp.set_error_message(status.error_message());
+    txn_resp.set_error_message(status.error_message().c_str());
   } else {
     txn_resp.ParseResponse(reply);
 
@@ -1178,7 +1179,7 @@ etcdv3::AsyncUnlockResponse etcdv3::AsyncUnlockAction::ParseResponse() {
 
   if (!status.ok()) {
     unlock_resp.set_error_code(status.error_code());
-    unlock_resp.set_error_message(status.error_message());
+    unlock_resp.set_error_message(status.error_message().c_str());
   } else {
     unlock_resp.ParseResponse(reply);
   }
@@ -1189,12 +1190,14 @@ etcdv3::AsyncUnlockResponse etcdv3::AsyncUnlockAction::ParseResponse() {
 etcdv3::AsyncUpdateAction::AsyncUpdateAction(etcdv3::ActionParameters&& params)
     : etcdv3::Action(std::move(params)) {
   etcdv3::Transaction txn;
-  txn.add_compare_version(parameters.key, CompareResult::GREATER, 0);  // exists
-  txn.add_success_put(parameters.key, parameters.value, parameters.lease_id,
+  txn.add_compare_version(parameters.key.c_str(), CompareResult::GREATER,
+                          0);  // exists
+  txn.add_success_put(parameters.key.c_str(), parameters.value.c_str(),
+                      parameters.lease_id,
                       true /* for backwards compatibility */);
   // backwards compatibility
-  txn.add_success_range(parameters.key);
-  txn.add_failure_range(parameters.key);
+  txn.add_success_range(parameters.key.c_str());
+  txn.add_failure_range(parameters.key.c_str());
   response_reader =
       parameters.kv_stub->AsyncTxn(&context, *txn.txn_request, &cq_);
   response_reader->Finish(&reply, &status, (void*) this);
@@ -1205,7 +1208,7 @@ etcdv3::AsyncTxnResponse etcdv3::AsyncUpdateAction::ParseResponse() {
 
   if (!status.ok()) {
     txn_resp.set_error_code(status.error_code());
-    txn_resp.set_error_message(status.error_message());
+    txn_resp.set_error_message(status.error_message().c_str());
   } else {
     if (reply.succeeded()) {
       txn_resp.ParseResponse(reply);
@@ -1488,7 +1491,7 @@ etcdv3::AsyncWatchResponse etcdv3::AsyncWatchAction::ParseResponse() {
 
   if (!status.ok()) {
     watch_resp.set_error_code(status.error_code());
-    watch_resp.set_error_message(status.error_message());
+    watch_resp.set_error_message(status.error_message().c_str());
   } else {
     watch_resp.ParseResponse(reply);
   }

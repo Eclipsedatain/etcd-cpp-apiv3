@@ -45,8 +45,7 @@ class Client {
    * @param load_balancer is the load balance strategy, can be one of
    * round_robin/pick_first/grpclb/xds.
    */
-  Client(std::string const& etcd_url,
-         std::string const& load_balancer = "round_robin");
+  Client(const char* etcd_url, const char* load_balancer = "round_robin");
 
   /**
    * Constructs an etcd client object.
@@ -55,7 +54,7 @@ class Client {
    * "http://127.0.0.1:2379", or multiple url, separated by ',' or ';'.
    * @param arguments user provided grpc channel arguments.
    */
-  Client(std::string const& etcd_url,
+  Client(const char* etcd_url,
 #if defined(WITH_GRPC_CHANNEL_CLASS)
          grpc::ChannelArguments const& arguments
 #else
@@ -71,8 +70,8 @@ class Client {
    * @param load_balancer is the load balance strategy, can be one of
    * round_robin/pick_first/grpclb/xds.
    */
-  static Client* WithUrl(std::string const& etcd_url,
-                         std::string const& load_balancer = "round_robin");
+  static Client* WithUrl(const char* etcd_url,
+                         const char* load_balancer = "round_robin");
 
   /**
    * Constructs an etcd client object.
@@ -81,7 +80,7 @@ class Client {
    * "http://127.0.0.1:2379", or multiple url, separated by ',' or ';'.
    * @param arguments user provided grpc channel arguments.
    */
-  static Client* WithUrl(std::string const& etcd_url,
+  static Client* WithUrl(const char* etcd_url,
 #if defined(WITH_GRPC_CHANNEL_CLASS)
                          grpc::ChannelArguments const& arguments
 #else
@@ -101,9 +100,9 @@ class Client {
    * @param auth_token_ttl TTL seconds for auth token, see also
    * `--auth-token-ttl` flags of etcd.
    */
-  Client(std::string const& etcd_url, std::string const& username,
-         std::string const& password, int const auth_token_ttl = 300,
-         std::string const& load_balancer = "round_robin");
+  Client(const char* etcd_url, const char* username, const char* password,
+         int const auth_token_ttl = 300,
+         const char* load_balancer = "round_robin");
 
   /**
    * Constructs an etcd client object.
@@ -116,8 +115,8 @@ class Client {
    * @param auth_token_ttl TTL seconds for auth token, see also
    * `--auth-token-ttl` flags of etcd. Default value should be 300.
    */
-  Client(std::string const& etcd_url, std::string const& username,
-         std::string const& password, int const auth_token_ttl,
+  Client(const char* etcd_url, const char* username, const char* password,
+         int const auth_token_ttl,
 #if defined(WITH_GRPC_CHANNEL_CLASS)
          grpc::ChannelArguments const& arguments
 #else
@@ -137,11 +136,9 @@ class Client {
    * @param auth_token_ttl TTL seconds for auth token, see also
    * `--auth-token-ttl` flags of etcd.
    */
-  static Client* WithUser(std::string const& etcd_url,
-                          std::string const& username,
-                          std::string const& password,
-                          int const auth_token_ttl = 300,
-                          std::string const& load_balancer = "round_robin");
+  static Client* WithUser(const char* etcd_url, const char* username,
+                          const char* password, int const auth_token_ttl = 300,
+                          const char* load_balancer = "round_robin");
 
   /**
    * Constructs an etcd client object.
@@ -154,9 +151,8 @@ class Client {
    * @param auth_token_ttl TTL seconds for auth token, see also
    * `--auth-token-ttl` flags of etcd. Default value should be 300.
    */
-  static Client* WithUser(std::string const& etcd_url,
-                          std::string const& username,
-                          std::string const& password, int const auth_token_ttl,
+  static Client* WithUser(const char* etcd_url, const char* username,
+                          const char* password, int const auth_token_ttl,
 #if defined(WITH_GRPC_CHANNEL_CLASS)
                           grpc::ChannelArguments const& arguments
 #else
@@ -177,10 +173,9 @@ class Client {
    * @param load_balancer is the load balance strategy, can be one of
    * round_robin/pick_first/grpclb/xds.
    */
-  Client(std::string const& etcd_url, std::string const& ca,
-         std::string const& cert, std::string const& privkey,
-         std::string const& target_name_override,
-         std::string const& load_balancer = "round_robin");
+  Client(const char* etcd_url, const char* ca, const char* cert,
+         const char* privkey, const char* target_name_override,
+         const char* load_balancer = "round_robin");
 
   /**
    * Constructs an etcd client object.
@@ -194,9 +189,8 @@ class Client {
    * string.
    * @param arguments user provided grpc channel arguments.
    */
-  Client(std::string const& etcd_url, std::string const& ca,
-         std::string const& cert, std::string const& privkey,
-         std::string const& target_name_override,
+  Client(const char* etcd_url, const char* ca, const char* cert,
+         const char* privkey, const char* target_name_override,
 #if defined(WITH_GRPC_CHANNEL_CLASS)
          grpc::ChannelArguments const& arguments
 #else
@@ -220,11 +214,10 @@ class Client {
    * @param load_balancer is the load balance strategy, can be one of
    * round_robin/pick_first/grpclb/xds.
    */
-  static Client* WithSSL(std::string const& etcd_url, std::string const& ca,
-                         std::string const& cert = "",
-                         std::string const& privkey = "",
-                         std::string const& target_name_override = "",
-                         std::string const& load_balancer = "round_robin");
+  static Client* WithSSL(const char* etcd_url, const char* ca,
+                         const char* cert = "", const char* privkey = "",
+                         const char* target_name_override = "",
+                         const char* load_balancer = "round_robin");
 
   /**
    * Constructs an etcd client object.
@@ -241,15 +234,15 @@ class Client {
    * @target_name_override@ must exist in the SANS of your SSL certificate.
    * @param arguments user provided grpc channel arguments.
    */
-  static Client* WithSSL(std::string const& etcd_url,
+  static Client* WithSSL(const char* etcd_url,
 #if defined(WITH_GRPC_CHANNEL_CLASS)
                          grpc::ChannelArguments const& arguments,
 #else
                          grpc_impl::ChannelArguments const& arguments,
 #endif
-                         std::string const& ca, std::string const& cert = "",
-                         std::string const& privkey = "",
-                         std::string const& target_name_override = "");
+                         const char* ca, const char* cert = "",
+                         const char* privkey = "",
+                         const char* target_name_override = "");
 
   /**
    * Constructs an etcd client object.
@@ -264,11 +257,10 @@ class Client {
    * @param load_balancer is the load balance strategy, can be one of
    * round_robin/pick_first/grpclb/xds.
    */
-  Client(std::string const& etcd_url, std::string const& username,
-         std::string const& password, int const auth_token_ttl,
-         std::string const& ca, std::string const& cert, std::string const& privkey,
-         std::string const& target_name_override,
-         std::string const& load_balancer = "round_robin");
+  Client(const char* etcd_url, const char* username, const char* password,
+         int const auth_token_ttl, const char* ca, const char* cert,
+         const char* privkey, const char* target_name_override,
+         const char* load_balancer = "round_robin");
 
   /**
    * Constructs an etcd client object.
@@ -282,10 +274,9 @@ class Client {
    * string.
    * @param arguments user provided grpc channel arguments.
    */
-  Client(std::string const& etcd_url, std::string const& username,
-         std::string const& password, int const auth_token_ttl,
-         std::string const& ca, std::string const& cert, std::string const& privkey,
-         std::string const& target_name_override,
+  Client(const char* etcd_url, const char* username, const char* password,
+         int const auth_token_ttl, const char* ca, const char* cert,
+         const char* privkey, const char* target_name_override,
 #if defined(WITH_GRPC_CHANNEL_CLASS)
          grpc::ChannelArguments const& arguments
 #else
@@ -309,15 +300,12 @@ class Client {
    * @param load_balancer is the load balance strategy, can be one of
    * round_robin/pick_first/grpclb/xds.
    */
-  static Client* WithSSLUser(std::string const& etcd_url,
-                             std::string const& username,
-                             std::string const& password,
-                             int const auth_token_ttl,
-                             std::string const& ca,
-                             std::string const& cert = "",
-                             std::string const& privkey = "",
-                             std::string const& target_name_override = "",
-                             std::string const& load_balancer = "round_robin");
+  static Client* WithSSLUser(const char* etcd_url, const char* username,
+                             const char* password, int const auth_token_ttl,
+                             const char* ca, const char* cert = "",
+                             const char* privkey = "",
+                             const char* target_name_override = "",
+                             const char* load_balancer = "round_robin");
 
   /**
    * Constructs an etcd client object.
@@ -334,18 +322,16 @@ class Client {
    * @target_name_override@ must exist in the SANS of your SSL certificate.
    * @param arguments user provided grpc channel arguments.
    */
-  static Client* WithSSLUser(std::string const& etcd_url,
-                             std::string const& username,
-                             std::string const& password,
-                             int const auth_token_ttl,
+  static Client* WithSSLUser(const char* etcd_url, const char* username,
+                             const char* password, int const auth_token_ttl,
 #if defined(WITH_GRPC_CHANNEL_CLASS)
                              grpc::ChannelArguments const& arguments,
 #else
                              grpc_impl::ChannelArguments const& arguments,
 #endif
-                             std::string const& ca, std::string const& cert = "",
-                             std::string const& privkey = "",
-                             std::string const& target_name_override = "");
+                             const char* ca, const char* cert = "",
+                             const char* privkey = "",
+                             const char* target_name_override = "");
 
   ~Client();
 
@@ -360,14 +346,14 @@ class Client {
    * Get the value of specified key from the etcd server
    * @param key is the key to be read
    */
-  pplx::task<Response> get(std::string const& key);
+  pplx::task<Response> get(const char* key);
 
   /**
    * Get the value of specified key of specified revision from the etcd server
    * @param key is the key to be read
    * @param revision is the revision of the key to be read
    */
-  pplx::task<Response> get(std::string const& key, int64_t revision);
+  pplx::task<Response> get(const char* key, int64_t revision);
 
   /**
    * Sets the value of a key. The key will be modified if already exists or
@@ -376,7 +362,7 @@ class Client {
    * @param value is the new value to be set
    * @param leaseId is the lease attached to the key
    */
-  pplx::task<Response> set(std::string const& key, std::string const& value,
+  pplx::task<Response> set(const char* key, const char* value,
                            const int64_t leaseId = 0);
 
   /**
@@ -385,7 +371,7 @@ class Client {
    * @param value is the value to be set
    * @param leaseId is the lease attached to the key
    */
-  pplx::task<Response> add(std::string const& key, std::string const& value,
+  pplx::task<Response> add(const char* key, const char* value,
                            const int64_t leaseId = 0);
 
   /**
@@ -393,7 +379,7 @@ class Client {
    * @param key is the key to be put
    * @param value is the value to be put
    */
-  pplx::task<Response> put(std::string const& key, std::string const& value);
+  pplx::task<Response> put(const char* key, const char* value);
 
   /**
    * Put a new key-value pair.
@@ -401,7 +387,7 @@ class Client {
    * @param value is the value to be put
    * @param leaseId is the lease id to be associated with the key
    */
-  pplx::task<Response> put(std::string const& key, std::string const& value,
+  pplx::task<Response> put(const char* key, const char* value,
                            const int64_t leaseId);
 
   /**
@@ -410,7 +396,7 @@ class Client {
    * @param value is the new value to be set
    * @param leaseId is the lease attached to the key
    */
-  pplx::task<Response> modify(std::string const& key, std::string const& value,
+  pplx::task<Response> modify(const char* key, const char* value,
                               const int64_t leaseId = 0);
 
   /**
@@ -421,9 +407,8 @@ class Client {
    * @param old_value is the value to be replaced
    * @param leaseId is the lease attached to the key
    */
-  pplx::task<Response> modify_if(std::string const& key,
-                                 std::string const& value,
-                                 std::string const& old_value,
+  pplx::task<Response> modify_if(const char* key, const char* value,
+                                 const char* old_value,
                                  const int64_t leaseId = 0);
 
   /**
@@ -435,9 +420,8 @@ class Client {
    * @param old_index is the expected index of the original value
    * @param leaseId is the lease attached to the key
    */
-  pplx::task<Response> modify_if(std::string const& key,
-                                 std::string const& value, int64_t old_index,
-                                 const int64_t leaseId = 0);
+  pplx::task<Response> modify_if(const char* key, const char* value,
+                                 int64_t old_index, const int64_t leaseId = 0);
 
   /**
    * Removes a single key. The key has to point to a plain, non directory entry.
@@ -445,7 +429,7 @@ class Client {
    *
    * @return Returns etcdv3::ERROR_KEY_NOT_FOUND if the key does not exist.
    */
-  pplx::task<Response> rm(std::string const& key);
+  pplx::task<Response> rm(const char* key);
 
   /**
    * Removes a single key but only if it has a specific value. Fails if the key
@@ -454,8 +438,7 @@ class Client {
    *
    * @return Returns etcdv3::ERROR_KEY_NOT_FOUND if the key does not exist.
    */
-  pplx::task<Response> rm_if(std::string const& key,
-                             std::string const& old_value);
+  pplx::task<Response> rm_if(const char* key, const char* old_value);
 
   /**
    * Removes an existing key only if it has a specific modification index value.
@@ -466,7 +449,7 @@ class Client {
    *
    * @return Returns etcdv3::ERROR_KEY_NOT_FOUND if the key does not exist.
    */
-  pplx::task<Response> rm_if(std::string const& key, int64_t old_index);
+  pplx::task<Response> rm_if(const char* key, int64_t old_index);
 
   /**
    * Removes a directory node. Fails if the parent directory dos not exists or
@@ -477,20 +460,7 @@ class Client {
    *
    * @return Returns etcdv3::ERROR_KEY_NOT_FOUND if the no key been deleted.
    */
-  pplx::task<Response> rmdir(std::string const& key, bool recursive = false);
-
-  /**
-   * Removes multiple keys between [key, range_end).
-   *
-   * This overload for `const char *` is to avoid const char * to bool implicit
-   * casting.
-   *
-   * @param key is the directory to be created to be listed
-   * @param range_end is the end of key range to be removed.
-   *
-   * @return Returns etcdv3::ERROR_KEY_NOT_FOUND if the no key been deleted.
-   */
-  pplx::task<Response> rmdir(std::string const& key, const char* range_end);
+  pplx::task<Response> rmdir(const char* key, bool recursive = false);
 
   /**
    * Removes multiple keys between [key, range_end).
@@ -500,15 +470,14 @@ class Client {
    *
    * @return Returns etcdv3::ERROR_KEY_NOT_FOUND if the no key been deleted.
    */
-  pplx::task<Response> rmdir(std::string const& key,
-                             std::string const& range_end);
+  pplx::task<Response> rmdir(const char* key, const char* range_end);
 
   /**
    * Gets a directory listing of the directory prefixed by the key.
    *
    * @param key is the key to be listed
    */
-  pplx::task<Response> ls(std::string const& key);
+  pplx::task<Response> ls(const char* key);
 
   /**
    * Gets a directory listing of the directory prefixed by the key.
@@ -518,7 +487,7 @@ class Client {
    * default parameters to ensure backwards binary compatibility. 0 means no
    * limit.
    */
-  pplx::task<Response> ls(std::string const& key, size_t const limit);
+  pplx::task<Response> ls(const char* key, size_t const limit);
 
   /**
    * Gets a directory listing of the directory prefixed by the key with given
@@ -530,7 +499,7 @@ class Client {
    * limit.
    * @param revision is the revision to be listed
    */
-  pplx::task<Response> ls(std::string const& key, size_t const limit,
+  pplx::task<Response> ls(const char* key, size_t const limit,
                           int64_t revision);
 
   /**
@@ -540,7 +509,7 @@ class Client {
    * @param key is the key to be listed
    * @param range_end is the end of key range to be listed
    */
-  pplx::task<Response> ls(std::string const& key, std::string const& range_end);
+  pplx::task<Response> ls(const char* key, const char* range_end);
 
   /**
    * Gets a directory listing of the directory identified by the key and
@@ -552,7 +521,7 @@ class Client {
    * @param limit is the size limit of results to be listed, we don't use
    * default parameters to ensure backwards binary compatibility.
    */
-  pplx::task<Response> ls(std::string const& key, std::string const& range_end,
+  pplx::task<Response> ls(const char* key, const char* range_end,
                           size_t const limit);
 
   /**
@@ -566,7 +535,7 @@ class Client {
    * default parameters to ensure backwards binary compatibility.
    * @param revision is the revision to be listed
    */
-  pplx::task<Response> ls(std::string const& key, std::string const& range_end,
+  pplx::task<Response> ls(const char* key, const char* range_end,
                           size_t const limit, int64_t revision);
 
   /**
@@ -576,7 +545,7 @@ class Client {
    *
    * @param key is the key to be listed
    */
-  pplx::task<Response> keys(std::string const& key);
+  pplx::task<Response> keys(const char* key);
 
   /**
    * Gets a directory listing of the directory prefixed by the key.
@@ -587,7 +556,7 @@ class Client {
    * @param limit is the size limit of results to be listed, we don't use
    * default parameters to ensure backwards binary compatibility.
    */
-  pplx::task<Response> keys(std::string const& key, size_t const limit);
+  pplx::task<Response> keys(const char* key, size_t const limit);
 
   /**
    * Gets a directory listing of the directory prefixed by the key.
@@ -599,7 +568,7 @@ class Client {
    * default parameters to ensure backwards binary compatibility.
    * @param revision is the revision to be listed
    */
-  pplx::task<Response> keys(std::string const& key, size_t const limit,
+  pplx::task<Response> keys(const char* key, size_t const limit,
                             int64_t revision);
 
   /**
@@ -611,8 +580,7 @@ class Client {
    * @param key is the key to be listed
    * @param range_end is the end of key range to be listed
    */
-  pplx::task<Response> keys(std::string const& key,
-                            std::string const& range_end);
+  pplx::task<Response> keys(const char* key, const char* range_end);
 
   /**
    * List keys identified by the key and range_end, i.e., get all keys in the
@@ -625,8 +593,8 @@ class Client {
    * @param limit is the size limit of results to be listed, we don't use
    * default parameters to ensure backwards binary compatibility.
    */
-  pplx::task<Response> keys(std::string const& key,
-                            std::string const& range_end, size_t const limit);
+  pplx::task<Response> keys(const char* key, const char* range_end,
+                            size_t const limit);
 
   /**
    * List keys identified by the key and range_end, i.e., get all keys in the
@@ -640,9 +608,8 @@ class Client {
    * default parameters to ensure backwards binary compatibility.
    * @param revision is the revision to be listed
    */
-  pplx::task<Response> keys(std::string const& key,
-                            std::string const& range_end, size_t const limit,
-                            int64_t revision);
+  pplx::task<Response> keys(const char* key, const char* range_end,
+                            size_t const limit, int64_t revision);
 
   /**
    * Watches for changes of a key or a subtree. Please note that if you watch
@@ -654,7 +621,7 @@ class Client {
    * @param key is the value or directory to be watched
    * @param recursive if true watch a whole subtree
    */
-  pplx::task<Response> watch(std::string const& key, bool recursive = false);
+  pplx::task<Response> watch(const char* key, bool recursive = false);
 
   /**
    * Watches for changes of a key or a subtree from a specific index. The index
@@ -663,28 +630,16 @@ class Client {
    * @param fromIndex the first index we are interested in
    * @param recursive if true watch a whole subtree
    */
-  pplx::task<Response> watch(std::string const& key, int64_t fromIndex,
+  pplx::task<Response> watch(const char* key, int64_t fromIndex,
                              bool recursive = false);
 
   /**
    * Watches for changes of a range of keys inside [key, range_end).
    *
-   * This overload for `const char *` is to avoid const char * to bool implicit
-   * casting.
-   *
    * @param key is the value or directory to be watched
    * @param range_end is the end of key range to be removed.
    */
-  pplx::task<Response> watch(std::string const& key, const char* range_end);
-
-  /**
-   * Watches for changes of a range of keys inside [key, range_end).
-   *
-   * @param key is the value or directory to be watched
-   * @param range_end is the end of key range to be removed.
-   */
-  pplx::task<Response> watch(std::string const& key,
-                             std::string const& range_end);
+  pplx::task<Response> watch(const char* key, const char* range_end);
 
   /**
    * Watches for changes of a range of keys inside [key, range_end) from a
@@ -696,8 +651,8 @@ class Client {
    * @param range_end is the end of key range to be removed.
    * @param fromIndex the first index we are interested in
    */
-  pplx::task<Response> watch(std::string const& key,
-                             std::string const& range_end, int64_t fromIndex);
+  pplx::task<Response> watch(const char* key, const char* range_end,
+                             int64_t fromIndex);
 
   /**
    * Grants a lease.
@@ -733,8 +688,7 @@ class Client {
    * @param peer_urls is comma separated list of URLs for the new member.
    * @param is_learner is true if the added member is a learner.
    */
-  pplx::task<Response> add_member(std::string const& peer_urls,
-                                  bool is_learner);
+  pplx::task<Response> add_member(const char* peer_urls, bool is_learner);
 
   /**
    * List all members, equivalent to `etcdctl member list`.
@@ -753,7 +707,7 @@ class Client {
    * the library.
    * @param key is the key to be used to request the lock.
    */
-  pplx::task<Response> lock(std::string const& key);
+  pplx::task<Response> lock(const char* key);
 
   /**
    * Lock is special, as waiting for lock may cause the thread resources (in the
@@ -769,7 +723,7 @@ class Client {
    *
    * @param key is the key to be used to request the lock.
    */
-  pplx::task<Response> lock(std::string const& key, const bool sync);
+  pplx::task<Response> lock(const char* key, const bool sync);
 
   /**
    * Gains a lock at a key, using a default created lease, using the specified
@@ -778,33 +732,31 @@ class Client {
    * @param key is the key to be used to request the lock.
    * @param lease_ttl is the TTL used to create a lease for the key.
    */
-  pplx::task<Response> lock(std::string const& key, int lease_ttl);
+  pplx::task<Response> lock(const char* key, int lease_ttl);
 
   /**
    * Lock, but the sync version.
    */
-  pplx::task<Response> lock(std::string const& key, int lease_ttl,
-                            const bool sync);
+  pplx::task<Response> lock(const char* key, int lease_ttl, const bool sync);
 
   /**
    * Gains a lock at a key, using a user-provided lease, the lifetime of the
    * lease won't be taken care of by the library.
    * @param key is the key to be used to request the lock.
    */
-  pplx::task<Response> lock_with_lease(std::string const& key,
-                                       int64_t lease_id);
+  pplx::task<Response> lock_with_lease(const char* key, int64_t lease_id);
 
   /**
    * Lock, but the sync version.
    */
-  pplx::task<Response> lock_with_lease(std::string const& key, int64_t lease_id,
+  pplx::task<Response> lock_with_lease(const char* key, int64_t lease_id,
                                        const bool sync);
 
   /**
    * Releases a lock at a key.
    * @param key is the lock key to release.
    */
-  pplx::task<Response> unlock(std::string const& lock_key);
+  pplx::task<Response> unlock(const char* lock_key);
 
   /**
    * Execute a etcd transaction.
@@ -826,8 +778,8 @@ class Client {
    *    - created rev:  the revision of the generated key
    *    - lease: the lease id of the election leader
    */
-  pplx::task<Response> campaign(std::string const& name, int64_t lease_id,
-                                std::string const& value);
+  pplx::task<Response> campaign(const char* name, int64_t lease_id,
+                                const char* value);
 
   /**
    * Updates the value of election with a new value, with leader key returns by
@@ -839,9 +791,9 @@ class Client {
    * @param revision is the created revision of key-value returned by @campaign@
    * @param value is the new value to set.
    */
-  pplx::task<Response> proclaim(std::string const& name, int64_t lease_id,
-                                std::string const& key, int64_t revision,
-                                std::string const& value);
+  pplx::task<Response> proclaim(const char* name, int64_t lease_id,
+                                const char* key, int64_t revision,
+                                const char* value);
 
   /**
    * Get the current leader proclamation.
@@ -850,7 +802,7 @@ class Client {
    *
    * @returns current election key and value.
    */
-  pplx::task<Response> leader(std::string const& name);
+  pplx::task<Response> leader(const char* name);
 
   using Observer = SyncClient::Observer;
 
@@ -862,7 +814,7 @@ class Client {
    * @returns an observer that holds that action and will cancel the request
    * when being destructed.
    */
-  std::unique_ptr<Observer> observe(std::string const& name);
+  std::unique_ptr<Observer> observe(const char* name);
 
   /**
    * Updates the value of election with a new value, with leader key returns by
@@ -873,13 +825,13 @@ class Client {
    * @param key is the generated associated key returned by @campaign@
    * @param revision is the created revision of key-value returned by @campaign@
    */
-  pplx::task<Response> resign(std::string const& name, int64_t lease_id,
-                              std::string const& key, int64_t revision);
+  pplx::task<Response> resign(const char* name, int64_t lease_id,
+                              const char* key, int64_t revision);
 
   /**
    * Return current auth token.
    */
-  const std::string& current_auth_token() const;
+  const char* current_auth_token() const;
 
   /**
    * Obtain the underlying gRPC channel.

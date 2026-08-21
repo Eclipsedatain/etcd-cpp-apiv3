@@ -51,144 +51,129 @@ etcd::Client* WithClient(etcd::SyncClient* client) {
   return new etcd::Client(client);
 }
 
-etcd::Client::Client(std::string const& address,
-                     std::string const& load_balancer) {
+etcd::Client::Client(const char* address, const char* load_balancer) {
   this->own_client = true;
   this->client = new SyncClient(address, load_balancer);
 }
 
-etcd::Client::Client(std::string const& address,
+etcd::Client::Client(const char* address,
                      grpc::ChannelArguments const& arguments) {
   this->own_client = true;
   this->client = new SyncClient(address, arguments);
 }
 
-etcd::Client* etcd::Client::WithUrl(std::string const& etcd_url,
-                                    std::string const& load_balancer) {
+etcd::Client* etcd::Client::WithUrl(const char* etcd_url,
+                                    const char* load_balancer) {
   return new etcd::Client(etcd_url, load_balancer);
 }
 
-etcd::Client* etcd::Client::WithUrl(std::string const& etcd_url,
+etcd::Client* etcd::Client::WithUrl(const char* etcd_url,
                                     grpc::ChannelArguments const& arguments) {
   return new etcd::Client(etcd_url, arguments);
 }
 
-etcd::Client::Client(std::string const& address, std::string const& username,
-                     std::string const& password, int const auth_token_ttl,
-                     std::string const& load_balancer) {
+etcd::Client::Client(const char* address, const char* username,
+                     const char* password, int const auth_token_ttl,
+                     const char* load_balancer) {
   this->own_client = true;
   this->client = new SyncClient(address, username, password, auth_token_ttl,
                                 load_balancer);
 }
 
-etcd::Client::Client(std::string const& address, std::string const& username,
-                     std::string const& password, int const auth_token_ttl,
+etcd::Client::Client(const char* address, const char* username,
+                     const char* password, int const auth_token_ttl,
                      grpc::ChannelArguments const& arguments) {
   this->own_client = true;
   this->client =
       new SyncClient(address, username, password, auth_token_ttl, arguments);
 }
 
-etcd::Client* etcd::Client::WithUser(std::string const& etcd_url,
-                                     std::string const& username,
-                                     std::string const& password,
+etcd::Client* etcd::Client::WithUser(const char* etcd_url, const char* username,
+                                     const char* password,
                                      int const auth_token_ttl,
-                                     std::string const& load_balancer) {
+                                     const char* load_balancer) {
   return new etcd::Client(etcd_url, username, password, auth_token_ttl,
                           load_balancer);
 }
 
-etcd::Client* etcd::Client::WithUser(std::string const& etcd_url,
-                                     std::string const& username,
-                                     std::string const& password,
+etcd::Client* etcd::Client::WithUser(const char* etcd_url, const char* username,
+                                     const char* password,
                                      int const auth_token_ttl,
                                      grpc::ChannelArguments const& arguments) {
   return new etcd::Client(etcd_url, username, password, auth_token_ttl,
                           arguments);
 }
 
-etcd::Client::Client(std::string const& address, std::string const& ca,
-                     std::string const& cert, std::string const& privkey,
-                     std::string const& target_name_override,
-                     std::string const& load_balancer) {
+etcd::Client::Client(const char* address, const char* ca, const char* cert,
+                     const char* privkey, const char* target_name_override,
+                     const char* load_balancer) {
   this->own_client = true;
   this->client = new SyncClient(address, ca, cert, privkey,
                                 target_name_override, load_balancer);
 }
 
-etcd::Client::Client(std::string const& address, std::string const& ca,
-                     std::string const& cert, std::string const& privkey,
-                     std::string const& target_name_override,
+etcd::Client::Client(const char* address, const char* ca, const char* cert,
+                     const char* privkey, const char* target_name_override,
                      grpc::ChannelArguments const& arguments) {
   this->own_client = true;
   this->client = new SyncClient(address, ca, cert, privkey,
                                 target_name_override, arguments);
 }
 
-etcd::Client* etcd::Client::WithSSL(std::string const& etcd_url,
-                                    std::string const& ca,
-                                    std::string const& cert,
-                                    std::string const& privkey,
-                                    std::string const& target_name_override,
-                                    std::string const& load_balancer) {
+etcd::Client* etcd::Client::WithSSL(const char* etcd_url, const char* ca,
+                                    const char* cert, const char* privkey,
+                                    const char* target_name_override,
+                                    const char* load_balancer) {
   return new etcd::Client(etcd_url, ca, cert, privkey, target_name_override,
                           load_balancer);
 }
 
-etcd::Client* etcd::Client::WithSSL(std::string const& etcd_url,
+etcd::Client* etcd::Client::WithSSL(const char* etcd_url,
                                     grpc::ChannelArguments const& arguments,
-                                    std::string const& ca,
-                                    std::string const& cert,
-                                    std::string const& privkey,
-                                    std::string const& target_name_override) {
+                                    const char* ca, const char* cert,
+                                    const char* privkey,
+                                    const char* target_name_override) {
   return new etcd::Client(etcd_url, ca, cert, privkey, target_name_override,
                           arguments);
 }
 
-etcd::Client::Client(std::string const& address, std::string const& username,
-                     std::string const& password, int const auth_token_ttl,
-                     std::string const& ca, std::string const& cert, std::string const& privkey,
-                     std::string const& target_name_override,
-                     std::string const& load_balancer) {
+etcd::Client::Client(const char* address, const char* username,
+                     const char* password, int const auth_token_ttl,
+                     const char* ca, const char* cert, const char* privkey,
+                     const char* target_name_override,
+                     const char* load_balancer) {
   this->own_client = true;
-  this->client = new SyncClient(address, username, password, auth_token_ttl,
-                                ca, cert, privkey, target_name_override, load_balancer);
+  this->client =
+      new SyncClient(address, username, password, auth_token_ttl, ca, cert,
+                     privkey, target_name_override, load_balancer);
 }
 
-etcd::Client::Client(std::string const& address, std::string const& username,
-                     std::string const& password, int const auth_token_ttl,
-                     std::string const& ca, std::string const& cert, std::string const& privkey,
-                     std::string const& target_name_override,
+etcd::Client::Client(const char* address, const char* username,
+                     const char* password, int const auth_token_ttl,
+                     const char* ca, const char* cert, const char* privkey,
+                     const char* target_name_override,
                      grpc::ChannelArguments const& arguments) {
   this->own_client = true;
-  this->client = new SyncClient(address, username, password, auth_token_ttl,
-                                ca, cert, privkey, target_name_override, arguments);
+  this->client = new SyncClient(address, username, password, auth_token_ttl, ca,
+                                cert, privkey, target_name_override, arguments);
 }
 
-etcd::Client* etcd::Client::WithSSLUser(std::string const& etcd_url,
-                                        std::string const& username,
-                                        std::string const& password,
-                                        int const auth_token_ttl,
-                                        std::string const& ca,
-                                        std::string const& cert,
-                                        std::string const& privkey,
-                                        std::string const& target_name_override,
-                                        std::string const& load_balancer) {
-  return new etcd::Client(etcd_url, username, password, auth_token_ttl,
-                          ca, cert, privkey, target_name_override, load_balancer);
+etcd::Client* etcd::Client::WithSSLUser(
+    const char* etcd_url, const char* username, const char* password,
+    int const auth_token_ttl, const char* ca, const char* cert,
+    const char* privkey, const char* target_name_override,
+    const char* load_balancer) {
+  return new etcd::Client(etcd_url, username, password, auth_token_ttl, ca,
+                          cert, privkey, target_name_override, load_balancer);
 }
 
-etcd::Client* etcd::Client::WithSSLUser(std::string const& etcd_url,
-                                        std::string const& username,
-                                        std::string const& password,
-                                        int const auth_token_ttl,
-                                        grpc::ChannelArguments const& arguments,
-                                        std::string const& ca,
-                                        std::string const& cert,
-                                        std::string const& privkey,
-                                        std::string const& target_name_override) {
-  return new etcd::Client(etcd_url, username, password, auth_token_ttl,
-                          ca, cert, privkey, target_name_override, arguments);
+etcd::Client* etcd::Client::WithSSLUser(
+    const char* etcd_url, const char* username, const char* password,
+    int const auth_token_ttl, grpc::ChannelArguments const& arguments,
+    const char* ca, const char* cert, const char* privkey,
+    const char* target_name_override) {
+  return new etcd::Client(etcd_url, username, password, auth_token_ttl, ca,
+                          cert, privkey, target_name_override, arguments);
 }
 
 etcd::Client::~Client() {
@@ -197,9 +182,7 @@ etcd::Client::~Client() {
   }
 }
 
-void etcd::Client::Free(Client* client) {
-   delete client;
-}
+void etcd::Client::Free(Client* client) { delete client; }
 
 namespace etcd {
 namespace detail {
@@ -242,10 +225,10 @@ static auto asyncify(F&& fn, Params&& params, Ts... args)
                                    std::bind(std::forward<F>(fn),
                                              std::placeholders::_1,
                                              std::forward<Ts>(args)...))())> {
-  return pplx::task<decltype(
-      capture(std::forward<Params>(params),
-              std::bind(std::forward<F>(fn), std::placeholders::_1,
-                        std::forward<Ts>(args)...))())>(
+  return pplx::task<decltype(capture(
+      std::forward<Params>(params),
+      std::bind(std::forward<F>(fn), std::placeholders::_1,
+                std::forward<Ts>(args)...))())>(
       capture(std::forward<Params>(params),
               std::bind(std::forward<F>(fn), std::placeholders::_1,
                         std::forward<Ts>(args)...)));
@@ -264,14 +247,14 @@ pplx::task<etcd::Response> etcd::Client::head() {
       this->client->head_internal());
 }
 
-pplx::task<etcd::Response> etcd::Client::get(std::string const& key) {
+pplx::task<etcd::Response> etcd::Client::get(const char* key) {
   return etcd::detail::asyncify(
       static_cast<etcd::responser_t<etcdv3::AsyncRangeAction>>(
           Response::create),
       this->client->get_internal(key));
 }
 
-pplx::task<etcd::Response> etcd::Client::get(std::string const& key,
+pplx::task<etcd::Response> etcd::Client::get(const char* key,
                                              int64_t revision) {
   return etcd::detail::asyncify(
       static_cast<etcd::responser_t<etcdv3::AsyncRangeAction>>(
@@ -279,48 +262,45 @@ pplx::task<etcd::Response> etcd::Client::get(std::string const& key,
       this->client->get_internal(key, revision));
 }
 
-pplx::task<etcd::Response> etcd::Client::set(std::string const& key,
-                                             std::string const& value,
+pplx::task<etcd::Response> etcd::Client::set(const char* key, const char* value,
                                              const int64_t leaseid) {
   return etcd::detail::asyncify(
       static_cast<responser_t<etcdv3::AsyncPutAction>>(Response::create),
       this->client->put_internal(key, value, leaseid));
 }
 
-pplx::task<etcd::Response> etcd::Client::add(std::string const& key,
-                                             std::string const& value,
+pplx::task<etcd::Response> etcd::Client::add(const char* key, const char* value,
                                              const int64_t leaseid) {
   return etcd::detail::asyncify(
       static_cast<responser_t<etcdv3::AsyncSetAction>>(Response::create),
       this->client->add_internal(key, value, leaseid));
 }
 
-pplx::task<etcd::Response> etcd::Client::put(std::string const& key,
-                                             std::string const& value) {
+pplx::task<etcd::Response> etcd::Client::put(const char* key,
+                                             const char* value) {
   return etcd::detail::asyncify(
       static_cast<responser_t<etcdv3::AsyncPutAction>>(Response::create),
       this->client->put_internal(key, value));
 }
 
-pplx::task<etcd::Response> etcd::Client::put(std::string const& key,
-                                             std::string const& value,
+pplx::task<etcd::Response> etcd::Client::put(const char* key, const char* value,
                                              const int64_t leaseId) {
   return etcd::detail::asyncify(
       static_cast<responser_t<etcdv3::AsyncPutAction>>(Response::create),
       this->client->put_internal(key, value, leaseId));
 }
 
-pplx::task<etcd::Response> etcd::Client::modify(std::string const& key,
-                                                std::string const& value,
+pplx::task<etcd::Response> etcd::Client::modify(const char* key,
+                                                const char* value,
                                                 const int64_t leaseid) {
   return etcd::detail::asyncify(
       static_cast<responser_t<etcdv3::AsyncUpdateAction>>(Response::create),
       this->client->modify_internal(key, value, leaseid));
 }
 
-pplx::task<etcd::Response> etcd::Client::modify_if(std::string const& key,
-                                                   std::string const& value,
-                                                   std::string const& old_value,
+pplx::task<etcd::Response> etcd::Client::modify_if(const char* key,
+                                                   const char* value,
+                                                   const char* old_value,
                                                    const int64_t leaseid) {
   return etcd::detail::asyncify(
       static_cast<responser_t<etcdv3::AsyncCompareAndSwapAction>>(
@@ -330,8 +310,8 @@ pplx::task<etcd::Response> etcd::Client::modify_if(std::string const& key,
                                        leaseid));
 }
 
-pplx::task<etcd::Response> etcd::Client::modify_if(std::string const& key,
-                                                   std::string const& value,
+pplx::task<etcd::Response> etcd::Client::modify_if(const char* key,
+                                                   const char* value,
                                                    int64_t old_index,
                                                    const int64_t leaseid) {
   return etcd::detail::asyncify(
@@ -342,14 +322,14 @@ pplx::task<etcd::Response> etcd::Client::modify_if(std::string const& key,
                                        leaseid));
 }
 
-pplx::task<etcd::Response> etcd::Client::rm(std::string const& key) {
+pplx::task<etcd::Response> etcd::Client::rm(const char* key) {
   return etcd::detail::asyncify(
       static_cast<responser_t<etcdv3::AsyncDeleteAction>>(Response::create),
       this->client->rm_internal(key));
 }
 
-pplx::task<etcd::Response> etcd::Client::rm_if(std::string const& key,
-                                               std::string const& old_value) {
+pplx::task<etcd::Response> etcd::Client::rm_if(const char* key,
+                                               const char* old_value) {
   return etcd::detail::asyncify(
       static_cast<responser_t<etcdv3::AsyncCompareAndDeleteAction>>(
           Response::create),
@@ -357,7 +337,7 @@ pplx::task<etcd::Response> etcd::Client::rm_if(std::string const& key,
                                    etcdv3::AtomicityType::PREV_VALUE));
 }
 
-pplx::task<etcd::Response> etcd::Client::rm_if(std::string const& key,
+pplx::task<etcd::Response> etcd::Client::rm_if(const char* key,
                                                int64_t old_index) {
   return etcd::detail::asyncify(
       static_cast<responser_t<etcdv3::AsyncCompareAndDeleteAction>>(
@@ -366,63 +346,57 @@ pplx::task<etcd::Response> etcd::Client::rm_if(std::string const& key,
                                    etcdv3::AtomicityType::PREV_INDEX));
 }
 
-pplx::task<etcd::Response> etcd::Client::rmdir(std::string const& key,
+pplx::task<etcd::Response> etcd::Client::rmdir(const char* key,
                                                bool recursive) {
   return etcd::detail::asyncify(
       static_cast<responser_t<etcdv3::AsyncDeleteAction>>(Response::create),
       this->client->rmdir_internal(key, recursive));
 }
 
-pplx::task<etcd::Response> etcd::Client::rmdir(std::string const& key,
+pplx::task<etcd::Response> etcd::Client::rmdir(const char* key,
                                                const char* range_end) {
-  return this->rmdir(key, std::string(range_end));
-}
-
-pplx::task<etcd::Response> etcd::Client::rmdir(std::string const& key,
-                                               std::string const& range_end) {
   return etcd::detail::asyncify(
       static_cast<responser_t<etcdv3::AsyncDeleteAction>>(Response::create),
       this->client->rmdir_internal(key, range_end));
 }
 
-pplx::task<etcd::Response> etcd::Client::ls(std::string const& key) {
+pplx::task<etcd::Response> etcd::Client::ls(const char* key) {
   return etcd::detail::asyncify(
       static_cast<responser_t<etcdv3::AsyncRangeAction>>(Response::create),
       this->client->ls_internal(key, 0));
 }
 
-pplx::task<etcd::Response> etcd::Client::ls(std::string const& key,
+pplx::task<etcd::Response> etcd::Client::ls(const char* key,
                                             size_t const limit) {
   return etcd::detail::asyncify(
       static_cast<responser_t<etcdv3::AsyncRangeAction>>(Response::create),
       this->client->ls_internal(key, limit));
 }
 
-pplx::task<etcd::Response> etcd::Client::ls(std::string const& key,
-                                            size_t const limit,
+pplx::task<etcd::Response> etcd::Client::ls(const char* key, size_t const limit,
                                             int64_t revision) {
   return etcd::detail::asyncify(
       static_cast<responser_t<etcdv3::AsyncRangeAction>>(Response::create),
       this->client->ls_internal(key, limit, false, revision));
 }
 
-pplx::task<etcd::Response> etcd::Client::ls(std::string const& key,
-                                            std::string const& range_end) {
+pplx::task<etcd::Response> etcd::Client::ls(const char* key,
+                                            const char* range_end) {
   return etcd::detail::asyncify(
       static_cast<responser_t<etcdv3::AsyncRangeAction>>(Response::create),
       this->client->ls_internal(key, range_end, 0));
 }
 
-pplx::task<etcd::Response> etcd::Client::ls(std::string const& key,
-                                            std::string const& range_end,
+pplx::task<etcd::Response> etcd::Client::ls(const char* key,
+                                            const char* range_end,
                                             size_t const limit) {
   return etcd::detail::asyncify(
       static_cast<responser_t<etcdv3::AsyncRangeAction>>(Response::create),
       this->client->ls_internal(key, range_end, limit));
 }
 
-pplx::task<etcd::Response> etcd::Client::ls(std::string const& key,
-                                            std::string const& range_end,
+pplx::task<etcd::Response> etcd::Client::ls(const char* key,
+                                            const char* range_end,
                                             size_t const limit,
                                             int64_t revision) {
   return etcd::detail::asyncify(
@@ -430,20 +404,20 @@ pplx::task<etcd::Response> etcd::Client::ls(std::string const& key,
       this->client->ls_internal(key, range_end, limit, false, revision));
 }
 
-pplx::task<etcd::Response> etcd::Client::keys(std::string const& key) {
+pplx::task<etcd::Response> etcd::Client::keys(const char* key) {
   return etcd::detail::asyncify(
       static_cast<responser_t<etcdv3::AsyncRangeAction>>(Response::create),
       this->client->ls_internal(key, 0, true));
 }
 
-pplx::task<etcd::Response> etcd::Client::keys(std::string const& key,
+pplx::task<etcd::Response> etcd::Client::keys(const char* key,
                                               size_t const limit) {
   return etcd::detail::asyncify(
       static_cast<responser_t<etcdv3::AsyncRangeAction>>(Response::create),
       this->client->ls_internal(key, limit, true));
 }
 
-pplx::task<etcd::Response> etcd::Client::keys(std::string const& key,
+pplx::task<etcd::Response> etcd::Client::keys(const char* key,
                                               size_t const limit,
                                               int64_t revision) {
   return etcd::detail::asyncify(
@@ -451,23 +425,23 @@ pplx::task<etcd::Response> etcd::Client::keys(std::string const& key,
       this->client->ls_internal(key, limit, true, revision));
 }
 
-pplx::task<etcd::Response> etcd::Client::keys(std::string const& key,
-                                              std::string const& range_end) {
+pplx::task<etcd::Response> etcd::Client::keys(const char* key,
+                                              const char* range_end) {
   return etcd::detail::asyncify(
       static_cast<responser_t<etcdv3::AsyncRangeAction>>(Response::create),
       this->client->ls_internal(key, range_end, 0, true));
 }
 
-pplx::task<etcd::Response> etcd::Client::keys(std::string const& key,
-                                              std::string const& range_end,
+pplx::task<etcd::Response> etcd::Client::keys(const char* key,
+                                              const char* range_end,
                                               size_t const limit) {
   return etcd::detail::asyncify(
       static_cast<responser_t<etcdv3::AsyncRangeAction>>(Response::create),
       this->client->ls_internal(key, range_end, limit, true));
 }
 
-pplx::task<etcd::Response> etcd::Client::keys(std::string const& key,
-                                              std::string const& range_end,
+pplx::task<etcd::Response> etcd::Client::keys(const char* key,
+                                              const char* range_end,
                                               size_t const limit,
                                               int64_t revision) {
   return etcd::detail::asyncify(
@@ -475,14 +449,14 @@ pplx::task<etcd::Response> etcd::Client::keys(std::string const& key,
       this->client->ls_internal(key, range_end, limit, true, revision));
 }
 
-pplx::task<etcd::Response> etcd::Client::watch(std::string const& key,
+pplx::task<etcd::Response> etcd::Client::watch(const char* key,
                                                bool recursive) {
   return etcd::detail::asyncify(
       static_cast<responser_t<etcdv3::AsyncWatchAction>>(Response::create),
       this->client->watch_internal(key, 0, recursive));
 }
 
-pplx::task<etcd::Response> etcd::Client::watch(std::string const& key,
+pplx::task<etcd::Response> etcd::Client::watch(const char* key,
                                                int64_t fromIndex,
                                                bool recursive) {
   return etcd::detail::asyncify(
@@ -490,20 +464,15 @@ pplx::task<etcd::Response> etcd::Client::watch(std::string const& key,
       this->client->watch_internal(key, fromIndex, recursive));
 }
 
-pplx::task<etcd::Response> etcd::Client::watch(std::string const& key,
+pplx::task<etcd::Response> etcd::Client::watch(const char* key,
                                                const char* range_end) {
-  return this->watch(key, std::string(range_end));
-}
-
-pplx::task<etcd::Response> etcd::Client::watch(std::string const& key,
-                                               std::string const& range_end) {
   return etcd::detail::asyncify(
       static_cast<responser_t<etcdv3::AsyncWatchAction>>(Response::create),
       this->client->watch_internal(key, range_end, 0));
 }
 
-pplx::task<etcd::Response> etcd::Client::watch(std::string const& key,
-                                               std::string const& range_end,
+pplx::task<etcd::Response> etcd::Client::watch(const char* key,
+                                               const char* range_end,
                                                int64_t fromIndex) {
   return etcd::detail::asyncify(
       static_cast<responser_t<etcdv3::AsyncWatchAction>>(Response::create),
@@ -544,8 +513,8 @@ pplx::task<etcd::Response> etcd::Client::leases() {
       this->client->leases_internal());
 }
 
-pplx::task<etcd::Response> etcd::Client::add_member(
-    std::string const& peer_urls, bool is_learner) {
+pplx::task<etcd::Response> etcd::Client::add_member(const char* peer_urls,
+                                                    bool is_learner) {
   return etcd::detail::asyncify(
       static_cast<responser_t<etcdv3::AsyncAddMemberAction>>(Response::create),
       this->client->add_member_internal(peer_urls, is_learner));
@@ -565,33 +534,34 @@ pplx::task<etcd::Response> etcd::Client::remove_member(
       this->client->remove_member_internal(member_id));
 }
 
-pplx::task<etcd::Response> etcd::Client::lock(std::string const& key) {
+pplx::task<etcd::Response> etcd::Client::lock(const char* key) {
   static const int DEFAULT_LEASE_TTL_FOR_LOCK =
       10;  // see also etcd::SyncClient::lock
   return this->lock(key, DEFAULT_LEASE_TTL_FOR_LOCK);
 }
 
-pplx::task<etcd::Response> etcd::Client::lock(std::string const& key,
+pplx::task<etcd::Response> etcd::Client::lock(const char* key,
                                               const bool sync) {
   static const int DEFAULT_LEASE_TTL_FOR_LOCK =
       10;  // see also etcd::SyncClient::lock
   return this->lock(key, DEFAULT_LEASE_TTL_FOR_LOCK, sync);
 }
 
-pplx::task<etcd::Response> etcd::Client::lock(std::string const& key,
-                                              int lease_ttl) {
+pplx::task<etcd::Response> etcd::Client::lock(const char* key, int lease_ttl) {
   // See Note [lease with TTL and issue the actual request]
   // See also SyncClient::lock
   //
   // We don't separate the keepalive step and lock step to avoid leaving many
   // busy-waiting keepalive tasks when waiting for the locks due to the
   // contention of async threadpool.
-  return pplx::task<etcd::Response>(
-      [this, key, lease_ttl]() { return this->client->lock(key, lease_ttl); });
+  std::string key_copy(key);
+  return pplx::task<etcd::Response>([this, key_copy, lease_ttl]() {
+    return this->client->lock(key_copy.c_str(), lease_ttl);
+  });
 }
 
-pplx::task<etcd::Response> etcd::Client::lock(std::string const& key,
-                                              int lease_ttl, const bool sync) {
+pplx::task<etcd::Response> etcd::Client::lock(const char* key, int lease_ttl,
+                                              const bool sync) {
   if (sync) {
     pplx::task_completion_event<etcd::Response> event;
     event.set(this->client->lock(key, lease_ttl));
@@ -601,14 +571,14 @@ pplx::task<etcd::Response> etcd::Client::lock(std::string const& key,
   }
 }
 
-pplx::task<etcd::Response> etcd::Client::lock_with_lease(std::string const& key,
+pplx::task<etcd::Response> etcd::Client::lock_with_lease(const char* key,
                                                          int64_t lease_id) {
   return etcd::detail::asyncify(
       static_cast<responser_t<etcdv3::AsyncLockAction>>(Response::create),
       this->client->lock_with_lease_internal(key, lease_id));
 }
 
-pplx::task<etcd::Response> etcd::Client::lock_with_lease(std::string const& key,
+pplx::task<etcd::Response> etcd::Client::lock_with_lease(const char* key,
                                                          int64_t lease_id,
                                                          const bool sync) {
   if (sync) {
@@ -620,7 +590,7 @@ pplx::task<etcd::Response> etcd::Client::lock_with_lease(std::string const& key,
   }
 }
 
-pplx::task<etcd::Response> etcd::Client::unlock(std::string const& lock_key) {
+pplx::task<etcd::Response> etcd::Client::unlock(const char* lock_key) {
   return etcd::detail::asyncify(
       static_cast<responser_t<etcdv3::AsyncUnlockAction>>(Response::create),
       this->client->unlock_internal(lock_key));
@@ -632,45 +602,45 @@ pplx::task<etcd::Response> etcd::Client::txn(etcdv3::Transaction const& txn) {
       this->client->txn_internal(txn));
 }
 
-pplx::task<etcd::Response> etcd::Client::campaign(std::string const& name,
+pplx::task<etcd::Response> etcd::Client::campaign(const char* name,
                                                   int64_t lease_id,
-                                                  std::string const& value) {
+                                                  const char* value) {
   return etcd::detail::asyncify(
       static_cast<responser_t<etcdv3::AsyncCampaignAction>>(Response::create),
       this->client->campaign_internal(name, lease_id, value));
 }
 
-pplx::task<etcd::Response> etcd::Client::proclaim(std::string const& name,
+pplx::task<etcd::Response> etcd::Client::proclaim(const char* name,
                                                   int64_t lease_id,
-                                                  std::string const& key,
+                                                  const char* key,
                                                   int64_t revision,
-                                                  std::string const& value) {
+                                                  const char* value) {
   return etcd::detail::asyncify(
       static_cast<responser_t<etcdv3::AsyncProclaimAction>>(Response::create),
       this->client->proclaim_internal(name, lease_id, key, revision, value));
 }
 
-pplx::task<etcd::Response> etcd::Client::leader(std::string const& name) {
+pplx::task<etcd::Response> etcd::Client::leader(const char* name) {
   return etcd::detail::asyncify(
       static_cast<responser_t<etcdv3::AsyncLeaderAction>>(Response::create),
       this->client->leader_internal(name));
 }
 
 std::unique_ptr<etcd::Client::Observer> etcd::Client::observe(
-    std::string const& name) {
+    const char* name) {
   return this->client->observe(name);
 }
 
-pplx::task<etcd::Response> etcd::Client::resign(std::string const& name,
+pplx::task<etcd::Response> etcd::Client::resign(const char* name,
                                                 int64_t lease_id,
-                                                std::string const& key,
+                                                const char* key,
                                                 int64_t revision) {
   return etcd::detail::asyncify(
       static_cast<responser_t<etcdv3::AsyncResignAction>>(Response::create),
       this->client->resign_internal(name, lease_id, key, revision));
 }
 
-const std::string& etcd::Client::current_auth_token() const {
+const char* etcd::Client::current_auth_token() const {
   return this->client->current_auth_token();
 }
 
@@ -682,47 +652,45 @@ etcd::SyncClient* etcd::Client::sync_client() const { return this->client; }
 
 // watchers from the async client
 
-etcd::Watcher::Watcher(Client const& client, std::string const& key,
+etcd::Watcher::Watcher(Client const& client, const char* key,
                        std::function<void(Response)> callback,
                        std::function<void(bool)> wait_callback, bool recursive)
     : Watcher(*client.sync_client(), key, callback, wait_callback, recursive) {}
 
-etcd::Watcher::Watcher(Client const& client, std::string const& key,
-                       std::string const& range_end,
+etcd::Watcher::Watcher(Client const& client, const char* key,
+                       const char* range_end,
                        std::function<void(Response)> callback,
                        std::function<void(bool)> wait_callback)
     : Watcher(*client.sync_client(), key, range_end, callback, wait_callback) {}
 
-etcd::Watcher::Watcher(Client const& client, std::string const& key,
-                       int64_t fromIndex,
+etcd::Watcher::Watcher(Client const& client, const char* key, int64_t fromIndex,
                        std::function<void(Response)> callback,
                        std::function<void(bool)> wait_callback, bool recursive)
     : Watcher(*client.sync_client(), key, fromIndex, callback, wait_callback,
               recursive) {}
 
-etcd::Watcher::Watcher(Client const& client, std::string const& key,
-                       std::string const& range_end, int64_t fromIndex,
+etcd::Watcher::Watcher(Client const& client, const char* key,
+                       const char* range_end, int64_t fromIndex,
                        std::function<void(Response)> callback,
                        std::function<void(bool)> wait_callback)
     : Watcher(*client.sync_client(), key, range_end, fromIndex, callback,
               wait_callback) {}
 
-etcd::Watcher::Watcher(Client const& client, std::string const& key,
+etcd::Watcher::Watcher(Client const& client, const char* key,
                        std::function<void(Response)> callback, bool recursive)
     : Watcher(*client.sync_client(), key, callback, recursive) {}
 
-etcd::Watcher::Watcher(Client const& client, std::string const& key,
-                       std::string const& range_end,
+etcd::Watcher::Watcher(Client const& client, const char* key,
+                       const char* range_end,
                        std::function<void(Response)> callback)
     : Watcher(*client.sync_client(), key, range_end, callback) {}
 
-etcd::Watcher::Watcher(Client const& client, std::string const& key,
-                       int64_t fromIndex,
+etcd::Watcher::Watcher(Client const& client, const char* key, int64_t fromIndex,
                        std::function<void(Response)> callback, bool recursive)
     : Watcher(*client.sync_client(), key, fromIndex, callback, recursive) {}
 
-etcd::Watcher::Watcher(Client const& client, std::string const& key,
-                       std::string const& range_end, int64_t fromIndex,
+etcd::Watcher::Watcher(Client const& client, const char* key,
+                       const char* range_end, int64_t fromIndex,
                        std::function<void(Response)> callback)
     : Watcher(*client.sync_client(), key, range_end, fromIndex, callback) {}
 

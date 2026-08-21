@@ -63,22 +63,19 @@ etcd::KeepAlive::KeepAlive(SyncClient const& client, int ttl, int64_t lease_id)
   });
 }
 
-etcd::KeepAlive::KeepAlive(std::string const& address, int ttl,
-                           int64_t lease_id)
+etcd::KeepAlive::KeepAlive(const char* address, int ttl, int64_t lease_id)
     : KeepAlive(SyncClient(address), ttl, lease_id) {}
 
-etcd::KeepAlive::KeepAlive(std::string const& address,
-                           std::string const& username,
-                           std::string const& password, int ttl,
-                           int64_t lease_id, int const auth_token_ttl)
+etcd::KeepAlive::KeepAlive(const char* address, const char* username,
+                           const char* password, int ttl, int64_t lease_id,
+                           int const auth_token_ttl)
     : KeepAlive(SyncClient(address, username, password, auth_token_ttl), ttl,
                 lease_id) {}
 
 etcd::KeepAlive::KeepAlive(
-    std::string const& address, std::string const& ca, std::string const& cert,
-    std::string const& privkey,
+    const char* address, const char* ca, const char* cert, const char* privkey,
     std::function<void(std::exception_ptr)> const& handler, int ttl,
-    int64_t lease_id, std::string const& target_name_override)
+    int64_t lease_id, const char* target_name_override)
     : KeepAlive(SyncClient(address, ca, cert, privkey, target_name_override),
                 handler, ttl, lease_id) {}
 
@@ -127,14 +124,12 @@ etcd::KeepAlive::KeepAlive(
 }
 
 etcd::KeepAlive::KeepAlive(
-    std::string const& address,
-    std::function<void(std::exception_ptr)> const& handler, int ttl,
-    int64_t lease_id)
+    const char* address, std::function<void(std::exception_ptr)> const& handler,
+    int ttl, int64_t lease_id)
     : KeepAlive(SyncClient(address), handler, ttl, lease_id) {}
 
 etcd::KeepAlive::KeepAlive(
-    std::string const& address, std::string const& username,
-    std::string const& password,
+    const char* address, const char* username, const char* password,
     std::function<void(std::exception_ptr)> const& handler, int ttl,
     int64_t lease_id, const int auth_token_ttl)
     : KeepAlive(SyncClient(address, username, password, auth_token_ttl),

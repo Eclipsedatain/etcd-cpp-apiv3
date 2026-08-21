@@ -22,17 +22,18 @@ class DistributedLock {
 };
 
 DistributedLock::DistributedLock(const std::string& lock_name, uint timeout) {
-  _etcd_client = std::unique_ptr<etcd::Client>(new etcd::Client(etcd_url));
+  _etcd_client =
+      std::unique_ptr<etcd::Client>(new etcd::Client(etcd_url.c_str()));
 
   if (timeout == 0) {
-    etcd::Response resp = _etcd_client->lock(lock_name).get();
+    etcd::Response resp = _etcd_client->lock(lock_name.c_str()).get();
     if (resp.is_ok()) {
       _lock_key = resp.lock_key();
       _acquired = true;
     }
   } else {
     std::future<etcd::Response> future = std::async(std::launch::async, [&]() {
-      etcd::Response resp = _etcd_client->lock(lock_name).get();
+      etcd::Response resp = _etcd_client->lock(lock_name.c_str()).get();
       return resp;
     });
 
@@ -57,7 +58,7 @@ DistributedLock::~DistributedLock() noexcept {
     return;
   }
 
-  auto resp = _etcd_client->unlock(_lock_key).get();
+  auto resp = _etcd_client->unlock(_lock_key.c_str()).get();
   if (!resp.is_ok()) {
     std::cout << resp.error_code() << std::endl;
   }

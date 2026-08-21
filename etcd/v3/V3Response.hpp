@@ -11,14 +11,14 @@
 namespace etcdv3 {
 class V3Response {
  public:
-  V3Response() : error_code(0), index(0){};
+  V3Response() : error_code(0), index(0) {};
   void set_error_code(int code);
   int get_error_code() const;
-  std::string const& get_error_message() const;
-  void set_error_message(std::string msg);
-  void set_action(std::string action);
+  const char* get_error_message() const;
+  void set_error_message(const char* msg);
+  void set_action(const char* action);
   int64_t get_index() const;
-  std::string const& get_action() const;
+  const char* get_action() const;
   std::vector<etcdv3::KeyValue> const& get_values() const;
   std::vector<etcdv3::KeyValue> const& get_prev_values() const;
   etcdv3::KeyValue const& get_value() const;
@@ -28,10 +28,10 @@ class V3Response {
   void set_compact_revision(const int64_t compact_revision);
   int64_t get_watch_id() const;
   void set_watch_id(const int64_t watch_id);
-  void set_lock_key(std::string const& key);
-  std::string const& get_lock_key() const;
-  void set_name(std::string const& name);
-  std::string const& get_name() const;
+  void set_lock_key(const char* key);
+  const char* get_lock_key() const;
+  void set_name(const char* name);
+  const char* get_name() const;
   std::vector<mvccpb::Event> const& get_events() const;
   uint64_t get_cluster_id() const;
   uint64_t get_member_id() const;

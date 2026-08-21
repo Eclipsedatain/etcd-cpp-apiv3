@@ -12,12 +12,12 @@ static const std::string etcd_url =
     etcdv3::detail::resolve_etcd_endpoints("http://127.0.0.1:2379");
 
 TEST_CASE("setup") {
-  etcd::Client etcd(etcd_url);
+  etcd::Client etcd(etcd_url.c_str());
   etcd.rmdir("/test", true).wait();
 }
 
 TEST_CASE("add a new key") {
-  etcd::Client etcd(etcd_url);
+  etcd::Client etcd(etcd_url.c_str());
   etcd.rmdir("/test", true).wait();
 
   // do some put using txn
@@ -34,15 +34,15 @@ TEST_CASE("add a new key") {
   {
     etcd::Response resp = etcd.get("/test/x1").get();
     REQUIRE(0 == resp.error_code());
-    CHECK(resp.value().as_string() == "1");
+    CHECK(std::string(resp.value().as_string()) == "1");
 
     resp = etcd.get("/test/x2").get();
     REQUIRE(0 == resp.error_code());
-    CHECK(resp.value().as_string() == "2");
+    CHECK(std::string(resp.value().as_string()) == "2");
 
     resp = etcd.get("/test/x3").get();
     REQUIRE(0 == resp.error_code());
-    CHECK(resp.value().as_string() == "3");
+    CHECK(std::string(resp.value().as_string()) == "3");
   }
 
   // do some put and delete using txn
@@ -65,7 +65,7 @@ TEST_CASE("add a new key") {
   {
     etcd::Response resp = etcd.get("/test/x1").get();
     REQUIRE(0 == resp.error_code());
-    CHECK(resp.value().as_string() == "111");
+    CHECK(std::string(resp.value().as_string()) == "111");
 
     resp = etcd.get("/test/x2").get();
     REQUIRE(etcdv3::ERROR_KEY_NOT_FOUND == resp.error_code());
@@ -75,23 +75,25 @@ TEST_CASE("add a new key") {
 
     resp = etcd.get("/test/x4").get();
     REQUIRE(0 == resp.error_code());
-    CHECK(resp.value().as_string() == "4");
+    CHECK(std::string(resp.value().as_string()) == "4");
   }
 }
 
 TEST_CASE("fetch & add") {
-  etcd::Client etcd(etcd_url);
+  etcd::Client etcd(etcd_url.c_str());
   etcd.rmdir("/test", true).wait();
 
   etcd.set("/test/key", "0").wait();
 
   auto fetch_and_add = [](etcd::Client& client,
                           std::string const& key) -> void {
-    auto value = stoi(client.get(key).get().value().as_string());
+    auto value = stoi(client.get(key.c_str()).get().value().as_string());
     while (true) {
       auto txn = etcdv3::Transaction();
-      txn.setup_compare_and_swap(key, std::to_string(value),
-                                 std::to_string(value + 1));
+      auto old_value = std::to_string(value);
+      auto new_value = std::to_string(value + 1);
+      txn.setup_compare_and_swap(key.c_str(), old_value.c_str(),
+                                 new_value.c_str());
       etcd::Response resp = client.txn(txn).get();
       if (resp.is_ok()) {
         break;
@@ -125,6 +127,6 @@ TEST_CASE("fetch & add") {
 }
 
 TEST_CASE("cleanup") {
-  etcd::Client etcd(etcd_url);
+  etcd::Client etcd(etcd_url.c_str());
   REQUIRE(0 == etcd.rmdir("/test", true).get().error_code());
 }
